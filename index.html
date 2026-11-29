@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WonderSnap — Dino &amp; Nature Explorer</title>
+
+  <!-- Progressive Web App (PWA) & Mobile Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WonderSnap" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0F766E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" />
+  <link id="faviconIcon" rel="icon" type="image/png" />
+  <link id="manifestLink" rel="manifest" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Kid-Friendly Google Fonts: Fredoka (Headings) & Nunito (Readable Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            sunny: '#FFFDF5',
+            sand: '#F5ECDA',
+            jungle: {
+              DEFAULT: '#0F766E',
+              dark: '#115E59',
+              light: '#CCFBF1',
+            },
+            gold: {
+              DEFAULT: '#F59E0B',
+              dark: '#B45309',
+              light: '#FEF3C7',
+            },
+            skybright: {
+              DEFAULT: '#0284C7',
+              dark: '#0369A1',
+              light: '#E0F2FE',
+            },
+            ink: '#1E293B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF5;
+      background-image: radial-gradient(#E6DEC8 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: #1E293B;
+      font-family: 'Nunito', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .btn-chunky {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-chunky:active {
+      transform: translateY(3px);
+    }
+
+    @keyframes floatLens {
+      0%, 100% { transform: translate(-14px, -10px) rotate(-6deg) scale(1); }
+      33% { transform: translate(16px, -12px) rotate(5deg) scale(1.05); }
+      66% { transform: translate(10px, 14px) rotate(8deg) scale(1.02); }
+    }
+    .animate-lens {
+      animation: floatLens 2.5s ease-in-out infinite;
+    }
+
+    @keyframes slidePop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-slide-pop {
+      animation: slidePop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .eq-1 { animation: eqBounce 0.55s ease-in-out infinite 0s; }
+    .eq-2 { animation: eqBounce 0.55s ease-in-out infinite 0.18s; }
+    .eq-3 { animation: eqBounce 0.55s ease-in-out infinite 0.36s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200">
+
+  <!-- Off-Screen Native File Inputs (iOS Safari / WebKit Hit-Test Safe) -->
+  <input id="cameraInput" type="file" accept="image/*" capture="environment" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
+  <input id="uploadInput" type="file" accept="image/*" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
+  <input id="importBackupInput" type="file" accept=".json,application/json" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
+
+  <!-- Top Playful Header -->
+  <header class="sticky top-0 z-30 bg-jungle text-white shadow-md border-b-4 border-jungle-dark">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <!-- WonderSnap Brand Logo / Home Reset -->
+      <button type="button" id="homeLogoBtn" class="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gold flex items-center justify-center shadow-inner border-2 border-amber-200 group-hover:scale-105 transition-transform shrink-0 p-1">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <ellipse cx="26" cy="42" rx="14" ry="9" fill="#0F766E" />
+            <path d="M14,42 Q6,41 3,46 Q9,49 16,46 Z" fill="#0F766E" />
+            <rect x="17" y="47" width="4.5" height="10" rx="2" fill="#115E59" />
+            <rect x="31" y="47" width="4.5" height="10" rx="2" fill="#115E59" />
+            <path d="M35,38 Q42,22 45,12 L51,14 Q47,26 41,42 Z" fill="#0F766E" />
+            <ellipse cx="49" cy="12" rx="6.5" ry="4.5" fill="#0F766E" />
+            <circle cx="51" cy="11" r="1.6" fill="#FFFFFF" />
+            <circle cx="51.5" cy="11" r="0.8" fill="#0F172A" />
+            <circle cx="24" cy="40" r="2.2" fill="#FEF08A" opacity="0.7" />
+            <circle cx="30" cy="42" r="1.8" fill="#FEF08A" opacity="0.7" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-3xl font-bold tracking-wide leading-none text-white whitespace-nowrap">WonderSnap</h1>
+          <p class="text-[10px] sm:text-xs text-teal-100 font-bold tracking-wider uppercase mt-0.5 whitespace-nowrap">Dino &amp; Nature Explorer</p>
+        </div>
+      </button>
+
+      <!-- Header Right Actions: Save to Phone + My Album -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="openSaveModalBtn" aria-label="Save to Phone" class="btn-chunky flex items-center gap-1.5 bg-teal-800/90 hover:bg-teal-700 text-white font-display font-bold px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-2xl border-2 border-teal-400/40 border-b-4 border-jungle-dark shadow-sm text-xs sm:text-sm whitespace-nowrap shrink-0">
+          <span class="text-base sm:text-lg">📱</span>
+          <span class="hidden sm:inline whitespace-nowrap">Save to Phone</span>
+        </button>
+
+        <button type="button" id="openAlbumBtn" class="btn-chunky flex items-center gap-1.5 sm:gap-2 bg-gold hover:bg-amber-400 text-ink font-display font-bold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl border-b-4 border-gold-dark shadow-sm text-xs sm:text-base whitespace-nowrap shrink-0">
+          <span class="text-base sm:text-xl">📘</span>
+          <span class="whitespace-nowrap">My Album</span>
+          <span id="albumCountBadge" class="bg-ink text-amber-200 text-xs font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner (Replaces alert()) -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div class="bg-ink text-white px-4 py-3 rounded-2xl shadow-xl border-2 border-gold flex items-center justify-between gap-3 text-sm font-bold">
+      <span id="toastText">Message</span>
+      <button type="button" id="closeToastBtn" class="text-amber-300 hover:text-white text-xl leading-none px-1">&times;</button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOME / EXPLORER LAUNCHPAD                                   -->
+    <!-- =================================================================== -->
+    <section id="homeView" class="space-y-5 animate-slide-pop">
+
+      <!-- Subtle Dismissible In-App Preview Banner -->
+      <div id="iframeWarningBanner" class="hidden bg-amber-50 border-2 border-gold rounded-3xl p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 text-left">
+            <span class="text-2xl shrink-0">🧭</span>
+            <p class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
+              <strong>Tip:</strong> You're viewing WonderSnap inside an in-app preview. Opening in <strong>Safari</strong> or your mobile browser gives the smoothest native camera experience—or use <strong>Live Camera</strong> or <strong>Paste Photo</strong> right below!
+            </p>
+          </div>
+          <button type="button" id="dismissIframeBannerBtn" aria-label="Dismiss tip" class="text-amber-800 hover:text-ink font-bold text-xl leading-none px-1 shrink-0">&times;</button>
+        </div>
+      </div>
+
+      <!-- Main Hero Scanner Card -->
+      <div id="dropZoneCard" class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-sand text-center transition-colors">
+        <div class="inline-flex items-center gap-2 bg-jungle-light text-jungle-dark font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-teal-300 mb-3">
+          <span>🦕</span> MUSEUM &amp; BACKYARD EXPLORER
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl font-bold text-ink leading-tight">
+          What did you find today?
+        </h2>
+        <p class="text-slate-600 text-base sm:text-lg font-semibold mt-2 max-w-lg mx-auto">
+          Snap a dinosaur skeleton, animal, bug, plant, or cool rock to unlock fun facts and custom storybook art!
+        </p>
+
+        <!-- Primary Action Buttons: Genuine <label for="..."> linked to off-screen native <input type="file"> -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+          <label for="cameraInput" class="btn-chunky flex flex-col items-center justify-center gap-1.5 bg-jungle hover:bg-teal-700 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-jungle-dark shadow-md cursor-pointer select-none">
+            <span class="text-4xl sm:text-5xl">📸</span>
+            <span class="font-display text-xl sm:text-2xl font-bold">Take a Photo</span>
+            <span class="text-xs text-teal-100 font-bold">Opens rear camera</span>
+          </label>
+
+          <label for="uploadInput" class="btn-chunky flex flex-col items-center justify-center gap-1.5 bg-skybright hover:bg-sky-600 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-skybright-dark shadow-md cursor-pointer select-none">
+            <span class="text-4xl sm:text-5xl">🖼️</span>
+            <span class="font-display text-xl sm:text-2xl font-bold">Upload a Picture</span>
+            <span class="text-xs text-sky-100 font-bold">From Photo Library</span>
+          </label>
+        </div>
+
+        <!-- Unobstructed Native File Picker Strip -->
+        <div class="mt-5 pt-4 border-t-2 border-sand max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 text-xs sm:text-sm text-stone-700 font-bold">
+          <label for="standardFileInput" class="whitespace-nowrap">Or use standard picker:</label>
+          <input
+            id="standardFileInput"
+            type="file"
+            accept="image/*"
+            class="text-sm text-stone-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 max-w-full"
+          />
+        </div>
+
+        <!-- Secondary Action Buttons: Live Camera Viewfinder & Paste Photo -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 max-w-xl mx-auto">
+          <button type="button" id="openLiveCameraBtn" class="btn-chunky flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-950 font-display font-bold px-4 py-3 rounded-2xl border-2 border-amber-300 border-b-4 text-sm sm:text-base shadow-sm">
+            <span class="text-lg">🎥</span>
+            <span>Live Camera</span>
+          </button>
+
+          <button type="button" id="openPasteModalBtn" class="btn-chunky flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-jungle-dark font-display font-bold px-4 py-3 rounded-2xl border-2 border-teal-300 border-b-4 text-sm sm:text-base shadow-sm">
+            <span class="text-lg">📋</span>
+            <span>Paste Photo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Instant Built-In Sample Pictures -->
+      <div class="bg-sand/85 rounded-3xl p-5 sm:p-6 border-2 border-amber-200/90">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
+            <span>🧪</span> Try a Sample Picture
+          </h3>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-gold-light px-3 py-1 rounded-full border border-amber-300 whitespace-nowrap">
+            Instant Test
+          </span>
+        </div>
+        <p class="text-sm text-slate-600 font-semibold mb-4">
+          Tap any sample card below to test WonderSnap right now!
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Sample 1: T-Rex Skeleton -->
+          <button type="button" data-sample="trex" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
+            <div class="w-full aspect-[4/3] rounded-xl bg-amber-100/80 flex items-center justify-center overflow-hidden border border-amber-200">
+              <svg viewBox="0 0 160 120" class="w-full h-full">
+                <rect width="160" height="120" fill="#FEF3C7"/>
+                <rect x="20" y="96" width="120" height="12" rx="4" fill="#B45309"/>
+                <path d="M35,72 Q65,65 88,52 L112,32 L134,36 L128,48 L112,48 L124,54 L106,56 L92,66 L96,96 M74,68 L68,96" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="118" cy="39" r="3" fill="#78350F"/>
+                <path d="M52,65 L52,78 M62,62 L62,76 M72,59 L72,73 M82,55 L82,69" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-sm text-ink leading-tight">T-Rex Skeleton</span>
+          </button>
+
+          <!-- Sample 2: Monarch Butterfly -->
+          <button type="button" data-sample="butterfly" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
+            <div class="w-full aspect-[4/3] rounded-xl bg-sky-100/80 flex items-center justify-center overflow-hidden border border-sky-200">
+              <svg viewBox="0 0 160 120" class="w-full h-full">
+                <rect width="160" height="120" fill="#E0F2FE"/>
+                <circle cx="80" cy="95" r="22" fill="#22C55E"/>
+                <path d="M77,52 Q42,20 34,50 Q30,70 76,62 Z" fill="#F97316" stroke="#1E293B" stroke-width="4"/>
+                <path d="M83,52 Q118,20 126,50 Q130,70 84,62 Z" fill="#F97316" stroke="#1E293B" stroke-width="4"/>
+                <path d="M76,63 Q45,72 52,90 Q66,96 78,70 Z" fill="#FB923C" stroke="#1E293B" stroke-width="3.5"/>
+                <path d="M84,63 Q115,72 108,90 Q94,96 82,70 Z" fill="#FB923C" stroke="#1E293B" stroke-width="3.5"/>
+                <rect x="77" y="42" width="6" height="34" rx="3" fill="#1E293B"/>
+                <path d="M78,42 Q70,30 64,28 M82,42 Q90,30 96,28" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-sm text-ink leading-tight">Monarch Butterfly</span>
+          </button>
+
+          <!-- Sample 3: Venus Flytrap -->
+          <button type="button" data-sample="flytrap" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
+            <div class="w-full aspect-[4/3] rounded-xl bg-emerald-100/80 flex items-center justify-center overflow-hidden border border-emerald-200">
+              <svg viewBox="0 0 160 120" class="w-full h-full">
+                <rect width="160" height="120" fill="#DCFCE7"/>
+                <polygon points="56,84 104,84 98,112 62,112" fill="#D97706"/>
+                <rect x="52" y="78" width="56" height="8" rx="3" fill="#B45309"/>
+                <path d="M80,78 Q66,55 54,48 M80,78 Q94,55 106,48 M80,78 L80,38" stroke="#15803D" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="80" cy="34" rx="18" ry="12" fill="#16A34A"/>
+                <ellipse cx="80" cy="34" rx="12" ry="7" fill="#EF4444"/>
+                <ellipse cx="50" cy="46" rx="14" ry="9" fill="#16A34A" transform="rotate(-25 50 46)"/>
+                <ellipse cx="110" cy="46" rx="14" ry="9" fill="#16A34A" transform="rotate(25 110 46)"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-sm text-ink leading-tight">Venus Flytrap</span>
+          </button>
+
+          <!-- Sample 4: Triceratops -->
+          <button type="button" data-sample="triceratops" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
+            <div class="w-full aspect-[4/3] rounded-xl bg-orange-100/80 flex items-center justify-center overflow-hidden border border-orange-200">
+              <svg viewBox="0 0 160 120" class="w-full h-full">
+                <rect width="160" height="120" fill="#FFEDD5"/>
+                <rect y="94" width="160" height="26" fill="#4ADE80"/>
+                <ellipse cx="66" cy="70" rx="34" ry="20" fill="#EA580C"/>
+                <rect x="44" y="82" width="10" height="18" rx="4" fill="#C2410C"/>
+                <rect x="80" y="82" width="10" height="18" rx="4" fill="#C2410C"/>
+                <path d="M34,68 L14,76 L36,78 Z" fill="#EA580C"/>
+                <ellipse cx="102" cy="56" rx="14" ry="18" fill="#F59E0B" transform="rotate(-15 102 56)"/>
+                <ellipse cx="114" cy="62" rx="16" ry="12" fill="#EA580C"/>
+                <polygon points="118,54 142,44 124,60" fill="#FFFBEB"/>
+                <polygon points="128,62 144,61 128,67" fill="#FFFBEB"/>
+                <circle cx="115" cy="59" r="3" fill="#1E293B"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-sm text-ink leading-tight">Triceratops</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: SEE-THROUGH SCANNING ANIMATION                              -->
+    <!-- =================================================================== -->
+    <section id="scanningView" class="hidden space-y-6 animate-slide-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-sand text-center">
+        <div class="relative w-60 h-60 sm:w-64 sm:h-64 mx-auto rounded-3xl overflow-hidden border-4 border-gold shadow-md bg-amber-50">
+          <img id="scanningPreviewImg" src="" alt="Scanning photo" class="w-full h-full object-cover" />
+          <!-- Sweeping Emerald Scan Line -->
+          <div class="absolute inset-x-0 top-1/2 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-85 shadow-[0_0_12px_#34D399] animate-pulse pointer-events-none"></div>
+          <!-- Transparent Magnifying Glass Lens (NO white background!) -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center animate-lens">
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_10px_rgba(15,23,42,0.45)]" aria-hidden="true">
+                <!-- Handle -->
+                <line x1="76" y1="76" x2="106" y2="106" stroke="#115E59" stroke-width="14" stroke-linecap="round" />
+                <line x1="76" y1="76" x2="106" y2="106" stroke="#0F766E" stroke-width="9" stroke-linecap="round" />
+                <line x1="81" y1="81" x2="102" y2="102" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6" />
+                <!-- Completely See-Through Glass Lens Center -->
+                <circle cx="50" cy="50" r="36" fill="rgba(255, 255, 255, 0.08)" stroke="#0F766E" stroke-width="9" />
+                <circle cx="50" cy="50" r="36" fill="none" stroke="#F59E0B" stroke-width="4.5" />
+                <circle cx="50" cy="50" r="30.5" fill="none" stroke="rgba(255, 255, 255, 0.5)" stroke-width="1.5" />
+                <!-- Subtle Glass Glint Line -->
+                <path d="M 31 35 A 24 24 0 0 1 54 26" fill="none" stroke="rgba(255, 255, 255, 0.65)" stroke-width="4" stroke-linecap="round" />
+                <circle cx="62" cy="31" r="2.5" fill="rgba(255, 255, 255, 0.65)" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="scanningHeading" class="text-2xl sm:text-3xl font-bold text-ink mt-6">
+          Opening your picture...
+        </h2>
+        <p id="scanningSubtext" class="text-slate-600 font-semibold text-base mt-1">
+          Looking closely at all the clues!
+        </p>
+
+        <div class="max-w-md mx-auto mt-6 space-y-2.5 text-left">
+          <div id="scanStep1" class="flex items-center gap-3 bg-jungle-light text-jungle-dark px-4 py-3 rounded-2xl font-bold text-sm border border-teal-300">
+            <span class="text-lg">👀</span>
+            <span>1. Opening and checking your picture...</span>
+          </div>
+          <div id="scanStep2" class="flex items-center gap-3 bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm border border-slate-200 transition-colors">
+            <span class="text-lg">📚</span>
+            <span>2. Searching the dinosaur &amp; nature guide...</span>
+          </div>
+          <div id="scanStep3" class="flex items-center gap-3 bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm border border-slate-200 transition-colors">
+            <span class="text-lg">🎨</span>
+            <span>3. Painting your storybook picture...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: KID-FRIENDLY DISCOVERY RESULT CARD                          -->
+    <!-- =================================================================== -->
+    <section id="resultView" class="hidden space-y-5 animate-slide-pop">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="scanAnotherTopBtn" class="btn-chunky inline-flex items-center gap-1.5 bg-white hover:bg-sand text-ink font-display font-bold px-4 py-2.5 rounded-2xl border-2 border-sand border-b-4 text-sm sm:text-base shadow-sm">
+          <span>⬅️</span>
+          <span>Scan Another</span>
+        </button>
+
+        <button type="button" id="readOutLoudBtn" class="btn-chunky inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-ink font-display font-bold px-4 py-2.5 rounded-2xl border-b-4 border-gold-dark text-sm sm:text-base shadow-sm">
+          <span id="readOutLoudIcon">🔊</span>
+          <span id="readOutLoudText">Read Out Loud</span>
+          <span id="readEqBars" class="hidden items-end gap-0.5 h-4 ml-1">
+            <span class="w-1 bg-ink rounded-full eq-1"></span>
+            <span class="w-1 bg-ink rounded-full eq-2"></span>
+            <span class="w-1 bg-ink rounded-full eq-3"></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-4 border-sand space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="resultCategoryPill" class="inline-flex items-center gap-1.5 bg-jungle-light text-jungle-dark font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-teal-300">
+            🦖 Dinosaur
+          </span>
+          <span class="text-xs font-extrabold text-jungle bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            ✅ Saved to My Album
+          </span>
+        </div>
+
+        <div>
+          <h2 id="resultName" class="text-3xl sm:text-4xl font-bold text-ink leading-tight">Tyrannosaurus Rex</h2>
+        </div>
+
+        <!-- 3 View Toggle Pills: Storybook Illustration | My Photo | Side-by-Side -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="toggleIllustrationBtn" class="btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-gold text-ink border-b-4 border-gold-dark shadow-sm whitespace-nowrap">
+            🎨 Storybook Illustration
+          </button>
+          <button type="button" id="togglePhotoBtn" class="btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-sand border-b-4 whitespace-nowrap">
+            📸 My Photo
+          </button>
+          <button type="button" id="toggleCompareBtn" class="btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-sand border-b-4 whitespace-nowrap">
+            👀 Side-by-Side
+          </button>
+        </div>
+
+        <!-- Visual Cards Grid -->
+        <div id="visualCardsGrid" class="grid grid-cols-1 gap-4">
+          <div id="illustrationCardBox" class="relative rounded-3xl overflow-hidden border-4 border-gold bg-amber-50 aspect-[4/3] shadow-inner">
+            <img id="resultIllustrationImg" alt="Storybook Illustration" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 bg-gold/95 text-ink font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">
+              🎨 Storybook Art
+            </span>
+            <div id="illustrationShimmer" class="hidden absolute inset-0 bg-amber-50/95 flex flex-col items-center justify-center p-4 text-center">
+              <div class="text-4xl animate-bounce mb-2">🎨</div>
+              <p class="font-display font-bold text-lg text-ink">Painting your storybook picture...</p>
+              <p class="text-xs font-bold text-slate-500 mt-1">Bringing this discovery to life in its natural habitat!</p>
+            </div>
+          </div>
+
+          <div id="photoCardBox" class="hidden relative rounded-3xl overflow-hidden border-4 border-skybright bg-sky-50 aspect-[4/3] shadow-inner">
+            <img id="resultUserPhotoImg" alt="My Photo" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 bg-skybright/95 text-white font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">
+              📸 My Photo
+            </span>
+          </div>
+        </div>
+
+        <!-- Easy-to-Read Summary -->
+        <div class="bg-jungle-light/45 rounded-2xl p-4 sm:p-5 border-2 border-teal-200">
+          <h3 class="font-display font-bold text-lg text-jungle-dark mb-1">💡 What Is It?</h3>
+          <p id="resultSummary" class="text-ink font-bold text-base sm:text-lg leading-relaxed"></p>
+        </div>
+
+        <!-- 3 Quick Explorer Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">📏 How Big?</div>
+            <div id="resultSize" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
+          </div>
+          <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🍽️ What Does It Eat?</div>
+            <div id="resultDiet" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
+          </div>
+          <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">🌍 Where Does It Live?</div>
+            <div id="resultHabitat" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
+          </div>
+        </div>
+
+        <!-- 3 Awesome Fun Facts -->
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-xl text-ink flex items-center gap-2">
+            <span>⭐</span> 3 Awesome Fun Facts
+          </h3>
+          <div id="resultFunFactsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="snapAnotherBottomBtn" class="btn-chunky bg-jungle hover:bg-teal-700 text-white font-display font-bold py-3.5 px-5 rounded-2xl border-b-4 border-jungle-dark text-base sm:text-lg shadow-sm">
+            📸 Snap Another Picture
+          </button>
+          <button type="button" id="viewAlbumBottomBtn" class="btn-chunky bg-gold hover:bg-amber-400 text-ink font-display font-bold py-3.5 px-5 rounded-2xl border-b-4 border-gold-dark text-base sm:text-lg shadow-sm">
+            📘 Open My Album
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: PERSISTENT MY DISCOVERY ALBUM                               -->
+    <!-- =================================================================== -->
+    <section id="albumView" class="hidden space-y-6 animate-slide-pop">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-4 border-sand space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2">
+                <span>📘</span> My Discovery Album
+              </h2>
+              <span id="storageStatusPill" class="inline-flex items-center gap-1 bg-jungle-light text-jungle-dark text-xs font-extrabold px-3 py-1 rounded-full border border-teal-300">
+                <span>💾</span> Saved on this device
+              </span>
+            </div>
+            <p id="albumSubtitle" class="text-slate-600 font-bold text-sm sm:text-base mt-1">
+              0 Awesome Discoveries Saved!
+            </p>
+          </div>
+          <button type="button" id="albumSnapNewBtn" class="btn-chunky bg-jungle hover:bg-teal-700 text-white font-display font-bold px-5 py-3 rounded-2xl border-b-4 border-jungle-dark shadow-sm text-base whitespace-nowrap self-start sm:self-center">
+            📸 Snap New Picture
+          </button>
+        </div>
+
+        <!-- Backup & Restore Strip -->
+        <div class="pt-3 border-t-2 border-sand flex flex-wrap items-center justify-between gap-2.5">
+          <p class="text-xs font-bold text-slate-500">
+            Your cards stay saved automatically when you close the app. You can also save a backup file:
+          </p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="exportBackupBtn" class="btn-chunky inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-display font-bold px-3.5 py-2 rounded-xl border border-amber-300 border-b-2 text-xs sm:text-sm whitespace-nowrap">
+              <span>⬇️</span> Save Backup
+            </button>
+            <label for="importBackupInput" class="btn-chunky inline-flex items-center gap-1.5 bg-skybright-light hover:bg-sky-200 text-sky-950 font-display font-bold px-3.5 py-2 rounded-xl border border-sky-300 border-b-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer select-none">
+              <span>📂</span>
+              <span>Load Backup</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Album State -->
+      <div id="albumEmptyBox" class="hidden bg-white rounded-3xl p-8 sm:p-12 shadow-md border-4 border-sand text-center space-y-4">
+        <div class="text-6xl">🦖</div>
+        <h3 class="text-2xl font-bold text-ink">Your album is empty!</h3>
+        <p class="text-slate-600 font-semibold max-w-md mx-auto">
+          Take a photo of a dinosaur skeleton, animal, bug, or flower—every discovery you scan gets saved automatically right here!
+        </p>
+        <button type="button" id="albumStartExploringBtn" class="btn-chunky inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-ink font-display font-bold px-6 py-3.5 rounded-2xl border-b-4 border-gold-dark text-lg">
+          <span>📸</span> Start Exploring!
+        </button>
+      </div>
+
+      <!-- Saved Cards Grid -->
+      <div id="albumGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SAVE TO PHONE HOME SCREEN GUIDE                              -->
+  <!-- ===================================================================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-ink/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-sunny rounded-3xl max-w-md w-full border-4 border-gold shadow-2xl overflow-hidden my-auto animate-slide-pop">
+      <div class="bg-jungle text-white p-5 flex items-center justify-between gap-3 border-b-4 border-jungle-dark">
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">📱</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold leading-tight">Save to Phone</h2>
+            <p class="text-xs text-teal-100 font-bold">Add WonderSnap to your Home Screen</p>
+          </div>
+        </div>
+        <button type="button" id="closeSaveModalXBtn" class="btn-chunky w-10 h-10 rounded-2xl bg-jungle-dark hover:bg-teal-900 text-white font-bold text-xl flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 text-sm text-slate-700 font-semibold">
+        <div id="pwaInstallPromptBox" class="hidden">
+          <button type="button" id="triggerPwaInstallBtn" class="btn-chunky w-full bg-gold hover:bg-amber-400 text-ink font-display font-bold py-3.5 px-4 rounded-2xl border-b-4 border-gold-dark text-base shadow-md">
+            📲 Install WonderSnap App
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border-2 border-sand space-y-1.5">
+          <div class="font-display font-bold text-base text-ink flex items-center gap-2">
+            <span>🍎</span> iPhone &amp; iPad (Safari)
+          </div>
+          <p>1. Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom of Safari.</p>
+          <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border-2 border-sand space-y-1.5">
+          <div class="font-display font-bold text-base text-ink flex items-center gap-2">
+            <span>🤖</span> Android (Chrome / DuckDuckGo)
+          </div>
+          <p>1. Tap the <strong>three-dot menu (⋮)</strong> in the top-right corner.</p>
+          <p>2. Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+        </div>
+
+        <div class="bg-jungle-light/70 rounded-2xl p-3.5 border border-teal-300 text-xs text-jungle-dark font-bold flex items-start gap-2">
+          <span class="text-base">💾</span>
+          <span>Tip: Opening WonderSnap from your Home Screen icon keeps <strong>My Album</strong> stored permanently right on your phone!</span>
+        </div>
+
+        <button type="button" id="closeSaveModalDoneBtn" class="btn-chunky w-full bg-jungle hover:bg-teal-700 text-white font-display font-bold py-3 rounded-2xl border-b-4 border-jungle-dark text-base">
+          Got It! 👍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: IN-APP LIVE CAMERA VIEWFINDER                                -->
+  <!-- ===================================================================== -->
+  <div id="liveCameraModal" class="fixed inset-0 z-50 hidden bg-ink/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-sunny rounded-3xl max-w-lg w-full border-4 border-gold shadow-2xl overflow-hidden animate-slide-pop">
+      <div class="bg-jungle text-white px-4 py-3.5 flex items-center justify-between gap-2 border-b-4 border-jungle-dark">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎥</span>
+          <h2 class="text-lg sm:text-xl font-bold">Live Camera</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="flipLiveCameraBtn" title="Flip Camera" class="btn-chunky bg-jungle-dark hover:bg-teal-900 text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            🔄 Flip
+          </button>
+          <button type="button" id="closeLiveCameraBtn" class="btn-chunky w-9 h-9 rounded-xl bg-jungle-dark hover:bg-teal-900 text-white font-bold text-xl flex items-center justify-center">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] border-4 border-sand">
+          <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <div id="liveCameraFallbackMsg" class="hidden absolute inset-0 bg-ink/95 text-white p-5 flex flex-col items-center justify-center text-center space-y-3">
+            <span class="text-4xl">📸</span>
+            <p class="font-display font-bold text-lg">Live camera permission wasn't granted</p>
+            <p class="text-xs text-slate-300 font-semibold">
+              Allow camera access in your browser settings, or close this window and use <strong>Take a Photo</strong> or <strong>Paste Photo</strong>!
+            </p>
+          </div>
+        </div>
+
+        <button type="button" id="captureLiveShutterBtn" class="btn-chunky w-full bg-gold hover:bg-amber-400 text-ink font-display font-bold py-4 px-6 rounded-2xl border-b-4 border-gold-dark text-xl shadow-md flex items-center justify-center gap-2.5">
+          <span class="text-2xl">📸</span>
+          <span>Snap Picture!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: iOS TAP-TO-PASTE PHOTO MODAL (contenteditable="true")        -->
+  <!-- ===================================================================== -->
+  <div id="pastePhotoModal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-sunny rounded-3xl max-w-md w-full border-4 border-gold shadow-2xl overflow-hidden animate-slide-pop">
+      <div class="bg-jungle text-white px-5 py-4 flex items-center justify-between gap-2 border-b-4 border-jungle-dark">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📋</span>
+          <h2 class="text-xl font-bold">Paste a Photo</h2>
+        </div>
+        <button type="button" id="closePasteModalBtn" class="btn-chunky w-9 h-9 rounded-xl bg-jungle-dark hover:bg-teal-900 text-white font-bold text-xl flex items-center justify-center">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-center">
+        <p class="text-sm text-slate-700 font-bold leading-relaxed">
+          1. In your iPhone/iPad <strong>Photos</strong> app, tap <strong>Share → Copy Photo</strong>.<br/>
+          2. Tap inside the dashed box below and tap <strong>Paste</strong>!
+        </p>
+
+        <div
+          id="iosPasteBox"
+          contenteditable="true"
+          role="textbox"
+          aria-label="Tap here and select Paste"
+          class="min-h-[140px] rounded-2xl border-4 border-dashed border-jungle bg-white p-5 flex flex-col items-center justify-center text-center focus:outline-none focus:border-gold focus:bg-amber-50/50 cursor-text"
+        >
+          <span class="text-4xl mb-2 pointer-events-none select-none">🖼️</span>
+          <span class="font-display font-bold text-lg text-jungle-dark pointer-events-none select-none">Tap Here &amp; Tap "Paste"</span>
+          <span class="text-xs text-slate-500 font-semibold mt-1 pointer-events-none select-none">Your copied picture will scan right away!</span>
+        </div>
+
+        <button type="button" id="tryClipboardReadBtn" class="btn-chunky w-full bg-gold hover:bg-amber-400 text-ink font-display font-bold py-3 px-4 rounded-2xl border-b-4 border-gold-dark text-base shadow-sm">
+          📋 Paste From Clipboard Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE, 3-TIER PERSISTENT STORAGE (WonderStorage) & INITIALIZATION
+    // =========================================================================
+    const ALBUM_STORAGE_KEY = 'wondersnap_album_v5';
+    const LEGACY_ALBUM_KEYS = ['wondersnap_album_v4', 'wondersnap_album_v3', 'wondersnap_album_v2', 'wondersnap_album_v1'];
+    const WINDOW_NAME_PREFIX = 'WONDERSNAP_ALBUM_BACKUP::';
+
+    let albumItems = [];
+    let activeDiscovery = null;
+    let currentVisualMode = 'illustration';
+    let isReadingOutLoud = false;
+    let confirmDeleteId = null;
+    let deferredPwaPrompt = null;
+    let liveVideoStream = null;
+    let liveFacingMode = 'environment';
+    let isProcessingPhoto = false;
+    let albumCardViewModes = {}; // Tracks per-card 'photo' | 'illustration' toggle in My Album
+
+    // -------------------------------------------------------------------------
+    // WonderStorage: 3-Tier Persistence (IndexedDB + localStorage + window.name)
+    // -------------------------------------------------------------------------
+    const WonderStorage = {
+      dbName: 'WonderSnapAlbumDB',
+      storeName: 'discoveries',
+      dbVersion: 1,
+      activeBackend: 'localStorage',
+
+      async requestPersistentStorage() {
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            await navigator.storage.persist();
+          }
+        } catch (e) {
+          // Safe ignore on browsers without StorageManager.persist
+        }
+      },
+
+      openDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unsupported'));
+            return;
+          }
+          const req = indexedDB.open(this.dbName, this.dbVersion);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+        });
+      },
+
+      async readFromIndexedDb() {
+        const db = await this.openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const store = tx.objectStore(this.storeName);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = Array.isArray(req.result) ? req.result : [];
+            list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async writeToIndexedDb(items) {
+        const db = await this.openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          const store = tx.objectStore(this.storeName);
+          store.clear();
+          items.forEach((item, idx) => {
+            store.put({
+              ...item,
+              savedAt: item.savedAt || (Date.now() - idx)
+            });
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+
+      readFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(ALBUM_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+          for (const oldKey of LEGACY_ALBUM_KEYS) {
+            const legacyRaw = localStorage.getItem(oldKey);
+            if (legacyRaw) {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (Array.isArray(legacyParsed) && legacyParsed.length > 0) {
+                return legacyParsed;
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore storage read errors
+        }
+        return [];
+      },
+
+      writeToLocalStorage(items) {
+        try {
+          localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(items));
+          return true;
+        } catch (e) {
+          try {
+            localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(items.slice(0, 12)));
+            return true;
+          } catch (innerErr) {
+            return false;
+          }
+        }
+      },
+
+      readFromWindowName() {
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            const parsed = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // Ignore parse errors
+        }
+        return [];
+      },
+
+      writeToWindowName(items) {
+        try {
+          window.name = WINDOW_NAME_PREFIX + JSON.stringify(items.slice(0, 20));
+        } catch (e) {
+          // Ignore quota errors
+        }
+      },
+
+      async loadAll() {
+        await this.requestPersistentStorage();
+        let idbItems = [];
+        try {
+          idbItems = await this.readFromIndexedDb();
+          this.activeBackend = 'IndexedDB';
+        } catch (e) {
+          this.activeBackend = 'localStorage';
+        }
+
+        const lsItems = this.readFromLocalStorage();
+        const wnItems = this.readFromWindowName();
+
+        let best = idbItems;
+        if (lsItems.length > best.length) best = lsItems;
+        if (wnItems.length > best.length) best = wnItems;
+
+        if (best.length > 0) {
+          await this.saveAll(best);
+        }
+        this.updateStorageStatusPill();
+        return best;
+      },
+
+      async saveAll(items) {
+        this.writeToLocalStorage(items);
+        this.writeToWindowName(items);
+        try {
+          await this.writeToIndexedDb(items);
+          this.activeBackend = 'IndexedDB';
+        } catch (e) {
+          this.activeBackend = 'localStorage';
+        }
+        this.updateStorageStatusPill();
+      },
+
+      updateStorageStatusPill() {
+        const pill = document.getElementById('storageStatusPill');
+        if (!pill) return;
+        pill.innerHTML = '<span>💾</span> Saved on this device';
+      }
+    };
+
+    // Lifecycle hooks to flush album data before closing/backgrounding
+    window.addEventListener('pagehide', () => {
+      if (albumItems.length > 0) {
+        WonderStorage.writeToLocalStorage(albumItems);
+        WonderStorage.writeToWindowName(albumItems);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && albumItems.length > 0) {
+        WonderStorage.writeToLocalStorage(albumItems);
+        WonderStorage.writeToWindowName(albumItems);
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (albumItems.length > 0) {
+        WonderStorage.writeToLocalStorage(albumItems);
+        WonderStorage.writeToWindowName(albumItems);
+      }
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const box = document.getElementById('pwaInstallPromptBox');
+      if (box) box.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const box = document.getElementById('pwaInstallPromptBox');
+      if (box) box.classList.add('hidden');
+      showToast('🎉 WonderSnap was added to your Home Screen!');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      detectRestrictedIframeEnvironment();
+      initPwaAssets();
+      bindUiEventListeners();
+      bindCleanFileInputs();
+      bindPasteAndDropHandlers();
+      loadAlbumFromStorage();
+    });
+
+    function detectRestrictedIframeEnvironment() {
+      try {
+        if (window.self !== window.top) {
+          const banner = document.getElementById('iframeWarningBanner');
+          if (banner) banner.classList.remove('hidden');
+        }
+      } catch (e) {
+        const banner = document.getElementById('iframeWarningBanner');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 2. PWA HOME-SCREEN ICON & MANIFEST GENERATOR
+    // =========================================================================
+    function initPwaAssets() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#0F766E');
+        grad.addColorStop(1, '#115E59');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 24;
+        ctx.strokeRect(22, 22, size - 44, size - 44);
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(256, 256, 155, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFDF5';
+        ctx.beginPath();
+        ctx.ellipse(235, 295, 72, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(170, 295);
+        ctx.quadraticCurveTo(120, 285, 108, 312);
+        ctx.quadraticCurveTo(145, 326, 182, 312);
+        ctx.fill();
+
+        ctx.fillRect(186, 324, 22, 52);
+        ctx.fillRect(262, 324, 22, 52);
+
+        ctx.beginPath();
+        ctx.moveTo(286, 272);
+        ctx.quadraticCurveTo(324, 195, 336, 148);
+        ctx.lineTo(364, 158);
+        ctx.quadraticCurveTo(346, 215, 312, 292);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(356, 150, 34, 22, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0F766E';
+        ctx.beginPath();
+        ctx.arc(366, 145, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const iconPng = canvas.toDataURL('image/png');
+        document.getElementById('appleTouchIcon').href = iconPng;
+        document.getElementById('faviconIcon').href = iconPng;
+
+        const manifest = {
+          name: 'WonderSnap — Dino & Nature Explorer',
+          short_name: 'WonderSnap',
+          description: 'Kid-friendly museum and nature photo explorer with custom illustrations.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#FFFDF5',
+          theme_color: '#0F766E',
+          icons: [
+            { src: iconPng, sizes: '192x192', type: 'image/png' },
+            { src: iconPng, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+      } catch (err) {
+        console.warn('PWA asset setup skipped:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. UI EVENT BINDINGS & CLEAN NATIVE FILE INPUTS
+    // =========================================================================
+    function bindUiEventListeners() {
+      document.getElementById('homeLogoBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('openAlbumBtn').addEventListener('click', openAlbumView);
+      document.getElementById('openSaveModalBtn').addEventListener('click', openInstallModal);
+      document.getElementById('closeSaveModalXBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('closeSaveModalDoneBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('closeToastBtn').addEventListener('click', hideToast);
+
+      const dismissBannerBtn = document.getElementById('dismissIframeBannerBtn');
+      if (dismissBannerBtn) {
+        dismissBannerBtn.addEventListener('click', () => {
+          document.getElementById('iframeWarningBanner').classList.add('hidden');
+        });
+      }
+
+      document.getElementById('triggerPwaInstallBtn').addEventListener('click', async () => {
+        if (!deferredPwaPrompt) return;
+        deferredPwaPrompt.prompt();
+        await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        document.getElementById('pwaInstallPromptBox').classList.add('hidden');
+      });
+
+      document.getElementById('installModal').addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') closeInstallModal();
+      });
+
+      // Live Camera & Paste Photo modals
+      document.getElementById('openLiveCameraBtn').addEventListener('click', openLiveCameraModal);
+      document.getElementById('closeLiveCameraBtn').addEventListener('click', closeLiveCameraModal);
+      document.getElementById('flipLiveCameraBtn').addEventListener('click', flipLiveCamera);
+      document.getElementById('captureLiveShutterBtn').addEventListener('click', captureFromLiveCamera);
+      document.getElementById('liveCameraModal').addEventListener('click', (e) => {
+        if (e.target.id === 'liveCameraModal') closeLiveCameraModal();
+      });
+
+      document.getElementById('openPasteModalBtn').addEventListener('click', openPastePhotoModal);
+      document.getElementById('closePasteModalBtn').addEventListener('click', closePastePhotoModal);
+      document.getElementById('tryClipboardReadBtn').addEventListener('click', readFromAsyncClipboard);
+      document.getElementById('pastePhotoModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pastePhotoModal') closePastePhotoModal();
+      });
+
+      // Sample buttons
+      document.querySelectorAll('.sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sampleKey = btn.getAttribute('data-sample');
+          launchSampleDiscovery(sampleKey);
+        });
+      });
+
+      // Result view controls
+      document.getElementById('scanAnotherTopBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('snapAnotherBottomBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('viewAlbumBottomBtn').addEventListener('click', openAlbumView);
+      document.getElementById('readOutLoudBtn').addEventListener('click', toggleReadOutLoud);
+
+      document.getElementById('toggleIllustrationBtn').addEventListener('click', () => setVisualViewMode('illustration'));
+      document.getElementById('togglePhotoBtn').addEventListener('click', () => setVisualViewMode('photo'));
+      document.getElementById('toggleCompareBtn').addEventListener('click', () => setVisualViewMode('compare'));
+
+      // Album view controls
+      document.getElementById('albumSnapNewBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('albumStartExploringBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('exportBackupBtn').addEventListener('click', exportAlbumBackupJson);
+    }
+
+    // Direct, clean onchange handlers (no touchstart/pointerdown interceptors, no DOM cloning)
+    function bindCleanFileInputs() {
+      const cameraInput = document.getElementById('cameraInput');
+      const uploadInput = document.getElementById('uploadInput');
+      const standardFileInput = document.getElementById('standardFileInput');
+      const importInput = document.getElementById('importBackupInput');
+
+      cameraInput.onchange = async () => {
+        const file = cameraInput.files && cameraInput.files[0];
+        if (!file) return;
+        try {
+          await handleSelectedFile(file);
+        } finally {
+          cameraInput.value = '';
+        }
+      };
+
+      uploadInput.onchange = async () => {
+        const file = uploadInput.files && uploadInput.files[0];
+        if (!file) return;
+        try {
+          await handleSelectedFile(file);
+        } finally {
+          uploadInput.value = '';
+        }
+      };
+
+      standardFileInput.onchange = async () => {
+        const file = standardFileInput.files && standardFileInput.files[0];
+        if (!file) return;
+        try {
+          await handleSelectedFile(file);
+        } finally {
+          standardFileInput.value = '';
+        }
+      };
+
+      importInput.onchange = async () => {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        try {
+          await importAlbumBackupJson(file);
+        } finally {
+          importInput.value = '';
+        }
+      };
+    }
+
+    function bindPasteAndDropHandlers() {
+      const dropCard = document.getElementById('dropZoneCard');
+      dropCard.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropCard.classList.add('border-jungle', 'bg-teal-50/40');
+      });
+      dropCard.addEventListener('dragleave', () => {
+        dropCard.classList.remove('border-jungle', 'bg-teal-50/40');
+      });
+      dropCard.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropCard.classList.remove('border-jungle', 'bg-teal-50/40');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleSelectedFile(file);
+      });
+
+      document.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              closePastePhotoModal();
+              handleSelectedFile(file);
+              return;
+            }
+          }
+        }
+      });
+
+      const pasteBox = document.getElementById('iosPasteBox');
+      pasteBox.addEventListener('input', () => {
+        const pastedImg = pasteBox.querySelector('img');
+        if (pastedImg && pastedImg.src) {
+          const src = pastedImg.src;
+          pasteBox.innerHTML = `
+            <span class="text-4xl mb-2 pointer-events-none select-none">🖼️</span>
+            <span class="font-display font-bold text-lg text-jungle-dark pointer-events-none select-none">Tap Here &amp; Tap "Paste"</span>
+            <span class="text-xs text-slate-500 font-semibold mt-1 pointer-events-none select-none">Your copied picture will scan right away!</span>
+          `;
+          closePastePhotoModal();
+          if (src.startsWith('data:image/')) {
+            processPastedDataUrl(src);
+          } else {
+            fetch(src)
+              .then(r => r.blob())
+              .then(blob => handleSelectedFile(blob))
+              .catch(() => showToast('Could not read pasted image. Try Save to Photos and Upload!'));
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. IN-APP LIVE CAMERA VIEWFINDER & CLIPBOARD PASTE HELPERS
+    // =========================================================================
+    async function openLiveCameraModal() {
+      const modal = document.getElementById('liveCameraModal');
+      const fallbackMsg = document.getElementById('liveCameraFallbackMsg');
+      fallbackMsg.classList.add('hidden');
+      modal.classList.remove('hidden');
+      await startLiveVideoStream();
+    }
+
+    async function startLiveVideoStream() {
+      stopLiveVideoStream();
+      const video = document.getElementById('liveCameraVideo');
+      const fallbackMsg = document.getElementById('liveCameraFallbackMsg');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallbackMsg.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: liveFacingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          },
+          audio: false
+        });
+        liveVideoStream = stream;
+        video.srcObject = stream;
+        await video.play();
+        fallbackMsg.classList.add('hidden');
+      } catch (err) {
+        console.warn('Live camera stream unavailable:', err);
+        fallbackMsg.classList.remove('hidden');
+      }
+    }
+
+    function stopLiveVideoStream() {
+      if (liveVideoStream) {
+        liveVideoStream.getTracks().forEach(track => track.stop());
+        liveVideoStream = null;
+      }
+      const video = document.getElementById('liveCameraVideo');
+      if (video) video.srcObject = null;
+    }
+
+    function closeLiveCameraModal() {
+      stopLiveVideoStream();
+      document.getElementById('liveCameraModal').classList.add('hidden');
+    }
+
+    async function flipLiveCamera() {
+      liveFacingMode = liveFacingMode === 'environment' ? 'user' : 'environment';
+      await startLiveVideoStream();
+    }
+
+    async function captureFromLiveCamera() {
+      const video = document.getElementById('liveCameraVideo');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        showToast('Camera is still starting up—or use Take a Photo / Paste Photo!');
+        return;
+      }
+
+      try {
+        const scanUrl = drawImageToCreamCanvas(video, video.videoWidth, video.videoHeight, 1024, 0.85);
+        const albumPhotoUrl = drawImageToCreamCanvas(video, video.videoWidth, video.videoHeight, 560, 0.82);
+        closeLiveCameraModal();
+        await runDiscoveryPipeline(scanUrl, albumPhotoUrl);
+      } catch (err) {
+        console.error('Live camera snapshot failed:', err);
+        closeLiveCameraModal();
+        showToast('Could not capture snapshot. Please try again!');
+      }
+    }
+
+    function openPastePhotoModal() {
+      const modal = document.getElementById('pastePhotoModal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        const box = document.getElementById('iosPasteBox');
+        if (box) box.focus();
+      }, 120);
+    }
+
+    function closePastePhotoModal() {
+      document.getElementById('pastePhotoModal').classList.add('hidden');
+    }
+
+    async function readFromAsyncClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        showToast('Tap inside the dashed box above and choose "Paste"!');
+        return;
+      }
+      try {
+        const clipboardItems = await navigator.clipboard.read();
+        for (const clipItem of clipboardItems) {
+          const imgType = clipItem.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await clipItem.getType(imgType);
+            closePastePhotoModal();
+            await handleSelectedFile(blob);
+            return;
+          }
+        }
+        showToast('No image found on clipboard yet—copy a photo first!');
+      } catch (err) {
+        showToast('Tap inside the dashed box above and tap "Paste"!');
+      }
+    }
+
+    async function processPastedDataUrl(rawDataUrl) {
+      if (isProcessingPhoto) return;
+      isProcessingPhoto = true;
+      try {
+        showImmediateScanningState(rawDataUrl);
+        const { scanUrl, albumPhotoUrl } = await scaleDataUrlWithFallback(rawDataUrl);
+        await runDiscoveryPipeline(scanUrl, albumPhotoUrl);
+      } catch (err) {
+        console.error('Pasted photo processing error:', err);
+        showToast('Could not read that pasted image. Please try another picture!');
+        switchView('homeView');
+      } finally {
+        isProcessingPhoto = false;
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMPLE, RELIABLE PHOTO DECODING & SCALING (NO getImageData CALLS)
+    // =========================================================================
+    function showImmediateScanningState(previewUrl) {
+      document.getElementById('scanningPreviewImg').src = previewUrl || '';
+      document.getElementById('scanningHeading').textContent = 'Opening your picture...';
+      document.getElementById('scanningSubtext').textContent = 'Getting your discovery ready!';
+
+      const step1 = document.getElementById('scanStep1');
+      const step2 = document.getElementById('scanStep2');
+      const step3 = document.getElementById('scanStep3');
+
+      step1.className = 'flex items-center gap-3 bg-jungle-light text-jungle-dark px-4 py-3 rounded-2xl font-bold text-sm border border-teal-300';
+      step2.className = 'flex items-center gap-3 bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm border border-slate-200 transition-colors';
+      step3.className = 'flex items-center gap-3 bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm border border-slate-200 transition-colors';
+
+      switchView('scanningView');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string' && reader.result.startsWith('data:')) {
+            resolve(reader.result);
+          } else {
+            reject(new Error('FileReader returned empty result'));
+          }
+        };
+        reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawImageToCreamCanvas(source, srcWidth, srcHeight, maxDim, quality = 0.85) {
+      if (!srcWidth || !srcHeight) {
+        throw new Error('Image has zero dimensions');
+      }
+
+      let width = srcWidth;
+      let height = srcHeight;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFBEB';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(source, 0, 0, width, height);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    function scaleDataUrlWithFallback(rawDataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+
+            const scaledScan = drawImageToCreamCanvas(img, w, h, 1024, 0.85);
+            const scaledAlbum = drawImageToCreamCanvas(img, w, h, 560, 0.82);
+
+            // Never call ctx.getImageData(); verify scaled output length > 3500 chars, else fall back to rawDataUrl
+            const scanUrl = (scaledScan && scaledScan.length > 3500) ? scaledScan : rawDataUrl;
+            const albumPhotoUrl = (scaledAlbum && scaledAlbum.length > 3500) ? scaledAlbum : rawDataUrl;
+
+            resolve({ scanUrl, albumPhotoUrl });
+          } catch (err) {
+            resolve({ scanUrl: rawDataUrl, albumPhotoUrl: rawDataUrl });
+          }
+        };
+        img.onerror = () => reject(new Error('Image element failed to load'));
+        img.src = rawDataUrl;
+      });
+    }
+
+    async function decodeAndScaleSelectedFile(file) {
+      // Primary: FileReader.readAsDataURL(file)
+      try {
+        const rawDataUrl = await readFileAsDataUrl(file);
+        document.getElementById('scanningPreviewImg').src = rawDataUrl;
+        return await scaleDataUrlWithFallback(rawDataUrl);
+      } catch (readerErr) {
+        console.warn('FileReader fallback to URL.createObjectURL:', readerErr);
+      }
+
+      // Fallback: URL.createObjectURL(file)
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        document.getElementById('scanningPreviewImg').src = objectUrl;
+        return await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = img.naturalWidth || img.width;
+              const h = img.naturalHeight || img.height;
+              const scanUrl = drawImageToCreamCanvas(img, w, h, 1024, 0.85);
+              const albumPhotoUrl = drawImageToCreamCanvas(img, w, h, 560, 0.82);
+              if (scanUrl && scanUrl.length > 3500) {
+                resolve({ scanUrl, albumPhotoUrl: (albumPhotoUrl && albumPhotoUrl.length > 3500) ? albumPhotoUrl : scanUrl });
+              } else {
+                reject(new Error('ObjectURL canvas export too small'));
+              }
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = () => reject(new Error('ObjectURL image load failed'));
+          img.src = objectUrl;
+        });
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    async function handleSelectedFile(file) {
+      if (!file) return;
+      if (isProcessingPhoto) return;
+      isProcessingPhoto = true;
+
+      try {
+        // Immediately switch to the Scanning View for instant visual feedback
+        showImmediateScanningState('');
+
+        const { scanUrl, albumPhotoUrl } = await decodeAndScaleSelectedFile(file);
+        await runDiscoveryPipeline(scanUrl, albumPhotoUrl);
+      } catch (err) {
+        console.error('Photo decode error:', err);
+        showToast('Could not open that photo. Please try another picture or use Paste Photo!');
+        switchView('homeView');
+      } finally {
+        isProcessingPhoto = false;
+      }
+    }
+
+    // =========================================================================
+    // 6. BUILT-IN SAMPLE PICTURES
+    // =========================================================================
+    const SAMPLE_CARDS = {
+      trex: {
+        isSample: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+          <rect width="600" height="450" fill="#FEF3C7"/>
+          <rect x="60" y="365" width="480" height="36" rx="12" fill="#B45309"/>
+          <path d="M120,260 Q235,235 320,185 L415,115 L500,130 L478,175 L415,175 L460,198 L392,205 L340,245 L355,365 M270,250 L248,365" stroke="#78350F" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="438" cy="142" r="11" fill="#78350F"/>
+          <path d="M185,235 L185,285 M222,225 L222,278 M258,212 L258,265 M295,198 L295,250" stroke="#92400E" stroke-width="12" stroke-linecap="round"/>
+        </svg>`
+      },
+      butterfly: {
+        isSample: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+          <rect width="600" height="450" fill="#E0F2FE"/>
+          <circle cx="300" cy="360" r="85" fill="#22C55E"/>
+          <path d="M290,195 Q155,75 125,185 Q110,260 285,230 Z" fill="#F97316" stroke="#1E293B" stroke-width="14"/>
+          <path d="M310,195 Q445,75 475,185 Q490,260 315,230 Z" fill="#F97316" stroke="#1E293B" stroke-width="14"/>
+          <path d="M285,235 Q170,270 195,335 Q245,355 292,260 Z" fill="#FB923C" stroke="#1E293B" stroke-width="12"/>
+          <path d="M315,235 Q430,270 405,335 Q355,355 308,260 Z" fill="#FB923C" stroke="#1E293B" stroke-width="12"/>
+          <rect x="288" y="158" width="24" height="125" rx="12" fill="#1E293B"/>
+          <path d="M292,158 Q265,112 240,104 M308,158 Q335,112 360,104" stroke="#1E293B" stroke-width="9" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      flytrap: {
+        isSample: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+          <rect width="600" height="450" fill="#DCFCE7"/>
+          <polygon points="210,315 390,315 365,420 235,420" fill="#D97706"/>
+          <rect x="195" y="290" width="210" height="30" rx="10" fill="#B45309"/>
+          <path d="M300,290 Q245,205 200,180 M300,290 Q355,205 400,180 M300,290 L300,145" stroke="#15803D" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <ellipse cx="300" cy="128" rx="68" ry="44" fill="#16A34A"/>
+          <ellipse cx="300" cy="128" rx="45" ry="26" fill="#EF4444"/>
+          <ellipse cx="188" cy="172" rx="52" ry="34" fill="#16A34A" transform="rotate(-25 188 172)"/>
+          <ellipse cx="412" cy="172" rx="52" ry="34" fill="#16A34A" transform="rotate(25 412 172)"/>
+        </svg>`
+      },
+      triceratops: {
+        isSample: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+          <rect width="600" height="450" fill="#FFEDD5"/>
+          <rect y="350" width="600" height="100" fill="#4ADE80"/>
+          <ellipse cx="245" cy="260" rx="125" ry="74" fill="#EA580C"/>
+          <rect x="165" y="305" width="36" height="68" rx="14" fill="#C2410C"/>
+          <rect x="298" y="305" width="36" height="68" rx="14" fill="#C2410C"/>
+          <path d="M128,252 L55,282 L134,290 Z" fill="#EA580C"/>
+          <ellipse cx="380" cy="210" rx="52" ry="68" fill="#F59E0B" transform="rotate(-15 380 210)"/>
+          <ellipse cx="425" cy="232" rx="58" ry="44" fill="#EA580C"/>
+          <polygon points="440,202 530,165 462,224" fill="#FFFBEB"/>
+          <polygon points="478,232 538,228 478,250" fill="#FFFBEB"/>
+          <circle cx="430" cy="220" r="11" fill="#1E293B"/>
+        </svg>`
+      }
+    };
+
+    function launchSampleDiscovery(sampleKey) {
+      const sample = SAMPLE_CARDS[sampleKey];
+      if (!sample) return;
+
+      const img = new Image();
+      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sample.svg);
+      img.onload = async () => {
+        const pngDataUrl = drawImageToCreamCanvas(img, 600, 450, 800, 0.88);
+        await runDiscoveryPipeline(pngDataUrl, null);
+      };
+      img.src = svgUrl;
+    }
+
+    // =========================================================================
+    // 7. GEMINI API PIPELINE (IDENTIFICATION + LIVING-HABITAT ILLUSTRATION)
+    // =========================================================================
+    async function fetchGeminiWithRetry(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            return await response.json();
+          }
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt === maxRetries) throw new Error(`HTTP ${response.status}`);
+          } else {
+            const errBody = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errBody}`);
+          }
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+        }
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+    }
+
+    async function identifyPhotoWithGemini(base64Data, mimeType) {
+      const apiKey = "";
+      const prompt = `You are a super friendly, enthusiastic museum and nature explorer guide for kids aged 7 to 10 (2nd to 4th grade reading level).
+Look closely at this picture and identify the main subject (for example: a dinosaur skeleton or fossil, a living animal, bug, bird, flower, tree, crystal/rock, or an interesting everyday object if nothing natural is shown).
+Return kid-friendly, exciting facts and accurate visual metadata so our storybook artist can paint a brand-new living-habitat illustration of this subject.`;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              name: { type: "STRING", description: "Common name of the subject, e.g., Tyrannosaurus Rex or Monarch Butterfly" },
+              category: { type: "STRING", description: "One of: Dinosaur, Animal, Plant, Fossil, Space & Rocks, Cool Object" },
+              emoji: { type: "STRING", description: "Single best matching emoji" },
+              summary: { type: "STRING", description: "Enthusiastic 2-sentence explanation at a 2nd-to-4th grade reading level." },
+              sizeFact: { type: "STRING", description: "Kid-friendly size comparison, e.g., '40 feet long (as big as a school bus!)'" },
+              foodFact: { type: "STRING", description: "What it eats or uses for energy, e.g., 'Meat-eater' or 'Sunlight & tiny bugs'" },
+              habitatFact: { type: "STRING", description: "Where it lives or lived, e.g., 'Prehistoric forests'" },
+              funFacts: {
+                type: "ARRAY",
+                description: "Exactly 3 awesome, easy-to-read fun facts for kids.",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    emoji: { type: "STRING" },
+                    text: { type: "STRING" }
+                  },
+                  required: ["emoji", "text"]
+                }
+              },
+              illustrationPrompt: {
+                type: "STRING",
+                description: "Detailed children's storybook watercolor illustration prompt showing the living subject alive in its natural habitat (if it is a museum fossil or skeleton, show the living dinosaur or animal alive in its prehistoric world!). Never include text or labels."
+              },
+              visualArchetype: {
+                type: "STRING",
+                description: "Pick the closest visual silhouette from: theropod, sauropod, horned-dino, plated-dino, pterosaur, marine-reptile, butterfly, bee, beetle, frog, turtle, bird, mammal, fish, carnivorous-plant, rosette-plant, tree-or-flower, crystal-or-object"
+              },
+              primaryColor: { type: "STRING", description: "Hex color code for the subject's main body/petals, e.g., #16A34A" },
+              secondaryColor: { type: "STRING", description: "Hex color code for belly/spots/wings, e.g., #F59E0B" },
+              accentColor: { type: "STRING", description: "Hex color code for bright highlights, e.g., #FEF08A" },
+              habitatTheme: {
+                type: "STRING",
+                description: "Pick the closest background environment from: prehistoric, meadow, rainforest, ocean, desert, space"
+              }
+            },
+            required: [
+              "name", "category", "emoji", "summary",
+              "sizeFact", "foodFact", "habitatFact", "funFacts",
+              "illustrationPrompt", "visualArchetype",
+              "primaryColor", "secondaryColor", "accentColor", "habitatTheme"
+            ]
+          }
+        }
+      };
+
+      const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
+      let lastErr = null;
+      for (const modelName of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+          const result = await fetchGeminiWithRetry(url, payload, 2);
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            return JSON.parse(text);
+          }
+        } catch (err) {
+          lastErr = err;
+          console.warn(`Model ${modelName} fallback:`, err.message);
+        }
+      }
+      throw lastErr || new Error('Gemini identification failed');
+    }
+
+    // 3-Stage Living-Habitat Storybook Illustrator (Never returns the uploaded photo!)
+    async function generateLivingHabitatIllustration(info) {
+      const apiKey = "";
+      const artPrompt = `Vibrant children's wildlife and dinosaur storybook watercolor and gouache illustration, warm sunlight, lush natural habitat background, friendly and scientifically accurate, rich colors, NO text, NO words, NO labels, NO borders: ${info.illustrationPrompt || info.name}`;
+
+      // Stage 1: Gemini 2.5 Flash Image
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: artPrompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] }
+        };
+        const result = await fetchGeminiWithRetry(url, payload, 1);
+        const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
+        if (imgPart) {
+          const mime = imgPart.inlineData.mimeType || 'image/png';
+          return `data:${mime};base64,${imgPart.inlineData.data}`;
+        }
+      } catch (e) {
+        console.info('Stage 1 image model skipped, trying Stage 2:', e.message);
+      }
+
+      // Stage 2: Imagen 3.0
+      try {
+        const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+        const imagenPayload = {
+          instances: [{ prompt: artPrompt }],
+          parameters: { sampleCount: 1, aspectRatio: "4:3" }
+        };
+        const res = await fetch(imagenUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(imagenPayload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+          if (b64) {
+            return `data:image/png;base64,${b64}`;
+          }
+        }
+      } catch (e) {
+        console.info('Stage 2 Imagen skipped, using Stage 3 Storybook Vector Illustrator:', e.message);
+      }
+
+      // Stage 3: Rich 800x600 iOS WebKit-Safe Storybook Vector Illustrator (18 archetypes, 6 habitats, NO <filter> tags)
+      return buildStorybookVectorIllustration(info);
+    }
+
+    function buildStorybookVectorIllustration(info) {
+      const archetype = (info.visualArchetype || 'mammal').toLowerCase();
+      const habitat = (info.habitatTheme || 'meadow').toLowerCase();
+      const c1 = /^#[0-9A-Fa-f]{6}$/.test(info.primaryColor) ? info.primaryColor : '#16A34A';
+      const c2 = /^#[0-9A-Fa-f]{6}$/.test(info.secondaryColor) ? info.secondaryColor : '#F59E0B';
+      const c3 = /^#[0-9A-Fa-f]{6}$/.test(info.accentColor) ? info.accentColor : '#FEF08A';
+
+      let backdrop = '';
+      if (habitat.includes('prehistoric')) {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="55%" stop-color="#FED7AA"/>
+              <stop offset="100%" stop-color="#BBF7D0"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <circle cx="655" cy="115" r="62" fill="#F59E0B" opacity="0.85"/>
+          <polygon points="65,435 195,180 325,435" fill="#78716C"/>
+          <polygon points="168,232 195,180 222,232 204,222 195,240 186,222" fill="#F97316"/>
+          <circle cx="195" cy="145" r="22" fill="#FFFFFF" opacity="0.7"/>
+          <circle cx="222" cy="120" r="28" fill="#FFFFFF" opacity="0.6"/>
+          <ellipse cx="230" cy="495" rx="340" ry="120" fill="#4ADE80"/>
+          <ellipse cx="600" cy="510" rx="340" ry="130" fill="#22C55E"/>
+          <rect y="465" width="800" height="135" fill="#16A34A"/>
+          <path d="M55,485 Q85,395 125,480 M70,485 Q55,415 25,455 M690,490 Q725,390 765,485" stroke="#14532D" stroke-width="10" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (habitat.includes('ocean')) {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#0369A1"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <polygon points="140,0 280,0 200,600 40,600" fill="#BAE6FD" opacity="0.2"/>
+          <polygon points="480,0 630,0 550,600 370,600" fill="#BAE6FD" opacity="0.16"/>
+          <circle cx="145" cy="175" r="14" fill="none" stroke="#E0F2FE" stroke-width="4" opacity="0.75"/>
+          <circle cx="172" cy="128" r="9" fill="none" stroke="#E0F2FE" stroke-width="3" opacity="0.75"/>
+          <circle cx="655" cy="210" r="16" fill="none" stroke="#E0F2FE" stroke-width="4" opacity="0.75"/>
+          <path d="M0,500 Q200,460 400,500 T800,500 L800,600 L0,600 Z" fill="#FDE68A"/>
+          <path d="M85,520 Q70,435 95,380 M115,520 Q130,445 108,395 M685,515 Q705,425 672,370" stroke="#10B981" stroke-width="14" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (habitat.includes('rainforest')) {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6EE7B7"/>
+              <stop offset="60%" stop-color="#A7F3D0"/>
+              <stop offset="100%" stop-color="#15803D"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <path d="M0,0 Q180,95 320,0 Z" fill="#166534" opacity="0.8"/>
+          <path d="M480,0 Q640,105 800,0 Z" fill="#14532D" opacity="0.85"/>
+          <path d="M110,0 Q135,180 95,340 M690,0 Q665,190 710,360" stroke="#15803D" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="220" cy="500" rx="340" ry="120" fill="#22C55E"/>
+          <ellipse cx="600" cy="515" rx="340" ry="125" fill="#16A34A"/>
+          <rect y="470" width="800" height="130" fill="#15803D"/>
+        `;
+      } else if (habitat.includes('desert')) {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7DD3FC"/>
+              <stop offset="55%" stop-color="#FEF3C7"/>
+              <stop offset="100%" stop-color="#FDBA74"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <circle cx="655" cy="115" r="58" fill="#F59E0B"/>
+          <path d="M0,445 Q240,380 480,450 T800,430 L800,600 L0,600 Z" fill="#FBBF24"/>
+          <path d="M0,500 Q300,455 580,505 T800,485 L800,600 L0,600 Z" fill="#D97706"/>
+          <rect x="95" y="315" width="24" height="145" rx="12" fill="#15803D"/>
+          <path d="M95,368 L68,368 L68,334 M119,354 L145,354 L145,324" stroke="#15803D" stroke-width="16" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (habitat.includes('space')) {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#1E1B4B"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <circle cx="120" cy="105" r="5" fill="#FEF08A"/>
+          <circle cx="240" cy="72" r="6" fill="#FFFFFF"/>
+          <circle cx="585" cy="95" r="5" fill="#BAE6FD"/>
+          <circle cx="695" cy="175" r="6" fill="#FEF08A"/>
+          <circle cx="160" cy="280" r="4" fill="#FFFFFF"/>
+          <circle cx="660" cy="315" r="4" fill="#FFFFFF"/>
+          <circle cx="655" cy="128" r="46" fill="#38BDF8" opacity="0.4"/>
+          <ellipse cx="655" cy="128" rx="76" ry="20" fill="none" stroke="#FDE047" stroke-width="6" transform="rotate(-18 655 128)"/>
+          <ellipse cx="400" cy="545" rx="450" ry="95" fill="#334155"/>
+        `;
+      } else {
+        backdrop = `
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#BAE6FD"/>
+              <stop offset="65%" stop-color="#E0F2FE"/>
+              <stop offset="100%" stop-color="#DCFCE7"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bgGrad)"/>
+          <circle cx="675" cy="105" r="56" fill="#FBBF24" opacity="0.9"/>
+          <ellipse cx="185" cy="485" rx="340" ry="125" fill="#86EFAC"/>
+          <ellipse cx="615" cy="500" rx="350" ry="130" fill="#4ADE80"/>
+          <rect y="468" width="800" height="132" fill="#22C55E"/>
+          <circle cx="105" cy="488" r="11" fill="#F43F5E"/>
+          <circle cx="105" cy="488" r="5" fill="#FACC15"/>
+          <circle cx="695" cy="496" r="11" fill="#A855F7"/>
+          <circle cx="695" cy="496" r="5" fill="#FACC15"/>
+        `;
+      }
+
+      let subjectArt = '';
+      if (archetype === 'theropod') {
+        subjectArt = `
+          <g transform="translate(390, 325)">
+            <ellipse cx="0" cy="155" rx="175" ry="24" fill="#0F172A" opacity="0.18"/>
+            <path d="M-60,20 Q-205,5 -285,-35 Q-195,60 -60,72 Z" fill="${c1}"/>
+            <path d="M-32,60 L-58,145 L-18,145 L-6,74 Z" fill="${c1}"/>
+            <path d="M28,60 L14,145 L56,145 L62,74 Z" fill="${c1}"/>
+            <ellipse cx="0" cy="20" rx="104" ry="68" fill="${c1}"/>
+            <ellipse cx="14" cy="36" rx="74" ry="44" fill="${c2}"/>
+            <path d="M78,8 L118,24 L106,38" stroke="${c1}" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M46,-32 Q72,-125 165,-112 Q205,-105 205,-66 L140,-56 L192,-38 Q180,-16 126,-20 L74,-6 Z" fill="${c1}"/>
+            <polygon points="142,-56 150,-40 158,-56" fill="#FFFFFF"/>
+            <polygon points="164,-57 172,-41 180,-58" fill="#FFFFFF"/>
+            <polygon points="-45,-48 -32,-70 -19,-49" fill="${c3}"/>
+            <polygon points="-12,-52 2,-75 16,-52" fill="${c3}"/>
+            <polygon points="20,-48 34,-70 48,-47" fill="${c3}"/>
+            <circle cx="128" cy="-88" r="13" fill="#FFFFFF"/>
+            <circle cx="132" cy="-88" r="6.5" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'sauropod') {
+        subjectArt = `
+          <g transform="translate(380, 345)">
+            <ellipse cx="0" cy="145" rx="195" ry="24" fill="#0F172A" opacity="0.18"/>
+            <path d="M-95,12 Q-235,0 -310,45 Q-225,75 -90,55 Z" fill="${c1}"/>
+            <rect x="-85" y="45" width="34" height="95" rx="14" fill="${c1}"/>
+            <rect x="-32" y="48" width="34" height="95" rx="14" fill="${c1}"/>
+            <rect x="42" y="48" width="34" height="95" rx="14" fill="${c1}"/>
+            <rect x="92" y="45" width="34" height="95" rx="14" fill="${c1}"/>
+            <ellipse cx="10" cy="10" rx="135" ry="74" fill="${c1}"/>
+            <ellipse cx="15" cy="32" rx="98" ry="42" fill="${c2}" opacity="0.5"/>
+            <path d="M105,-25 Q155,-145 185,-215 L220,-202 Q195,-115 148,10 Z" fill="${c1}"/>
+            <ellipse cx="215" cy="-210" rx="44" ry="28" fill="${c1}"/>
+            <circle cx="226" cy="-216" r="11" fill="#FFFFFF"/>
+            <circle cx="230" cy="-216" r="5.5" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'horned-dino') {
+        subjectArt = `
+          <g transform="translate(385, 340)">
+            <ellipse cx="0" cy="142" rx="190" ry="24" fill="#0F172A" opacity="0.18"/>
+            <path d="M-98,12 Q-215,0 -270,35 Q-205,60 -92,52 Z" fill="${c1}"/>
+            <rect x="-86" y="46" width="34" height="92" rx="13" fill="${c1}"/>
+            <rect x="-32" y="50" width="34" height="92" rx="13" fill="${c1}"/>
+            <rect x="46" y="50" width="34" height="92" rx="13" fill="${c1}"/>
+            <rect x="96" y="46" width="34" height="92" rx="13" fill="${c1}"/>
+            <ellipse cx="6" cy="10" rx="135" ry="74" fill="${c1}"/>
+            <ellipse cx="126" cy="-28" rx="46" ry="60" fill="${c2}" transform="rotate(-15 126 -28)"/>
+            <ellipse cx="164" cy="-16" rx="58" ry="40" fill="${c1}"/>
+            <polygon points="176,-42 244,-72 192,-24" fill="${c3}"/>
+            <polygon points="205,-18 250,-22 208,-4" fill="${c3}"/>
+            <circle cx="166" cy="-24" r="12" fill="#FFFFFF"/>
+            <circle cx="170" cy="-24" r="6" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'plated-dino') {
+        subjectArt = `
+          <g transform="translate(385, 345)">
+            <ellipse cx="0" cy="140" rx="190" ry="24" fill="#0F172A" opacity="0.18"/>
+            <path d="M-98,12 Q-215,0 -275,28 Q-205,58 -92,52 Z" fill="${c1}"/>
+            <polygon points="-245,15 -265,-25 -232,12" fill="${c3}"/>
+            <polygon points="-222,22 -238,-18 -208,18" fill="${c3}"/>
+            <rect x="-86" y="46" width="34" height="90" rx="13" fill="${c1}"/>
+            <rect x="-32" y="50" width="34" height="90" rx="13" fill="${c1}"/>
+            <rect x="46" y="50" width="34" height="90" rx="13" fill="${c1}"/>
+            <rect x="96" y="46" width="34" height="90" rx="13" fill="${c1}"/>
+            <polygon points="-78,-48 -56,-105 -32,-54" fill="${c2}"/>
+            <polygon points="-26,-56 0,-118 26,-56" fill="${c2}"/>
+            <polygon points="32,-54 56,-105 78,-48" fill="${c2}"/>
+            <ellipse cx="6" cy="10" rx="138" ry="74" fill="${c1}"/>
+            <ellipse cx="168" cy="14" rx="46" ry="28" fill="${c1}"/>
+            <circle cx="178" cy="8" r="10" fill="#FFFFFF"/>
+            <circle cx="182" cy="8" r="5" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'pterosaur') {
+        subjectArt = `
+          <g transform="translate(400, 275)">
+            <path d="M-25,0 Q-195,-125 -295,-45 Q-185,15 -35,28 Z" fill="${c1}"/>
+            <path d="M25,0 Q195,-125 295,-45 Q185,15 35,28 Z" fill="${c1}"/>
+            <ellipse cx="0" cy="15" rx="46" ry="62" fill="${c2}"/>
+            <polygon points="-18,-55 0,-125 24,-55" fill="${c2}"/>
+            <polygon points="10,-52 125,-28 14,-22" fill="${c3}"/>
+            <circle cx="16" cy="-42" r="10" fill="#FFFFFF"/>
+            <circle cx="19" cy="-42" r="5" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'marine-reptile' || archetype === 'fish') {
+        subjectArt = `
+          <g transform="translate(400, 305)">
+            <path d="M-135,0 L-225,-58 L-205,0 L-225,58 Z" fill="${c2}"/>
+            <ellipse cx="0" cy="0" rx="158" ry="78" fill="${c1}"/>
+            <ellipse cx="10" cy="22" rx="115" ry="42" fill="${c3}" opacity="0.65"/>
+            <polygon points="-25,-72 15,-125 48,-70" fill="${c2}"/>
+            <ellipse cx="-22" cy="58" rx="48" ry="22" fill="${c2}" transform="rotate(24 -22 58)"/>
+            <circle cx="96" cy="-16" r="14" fill="#FFFFFF"/>
+            <circle cx="100" cy="-16" r="7" fill="#0F172A"/>
+            <path d="M88,20 Q118,34 142,14" stroke="#0F172A" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (archetype === 'butterfly' || archetype === 'bee' || archetype === 'beetle') {
+        subjectArt = `
+          <g transform="translate(400, 300)">
+            <ellipse cx="0" cy="175" rx="125" ry="20" fill="#0F172A" opacity="0.15"/>
+            <path d="M-12,-14 Q-195,-150 -220,-20 Q-235,60 -20,26 Z" fill="${c1}" stroke="${c2}" stroke-width="14"/>
+            <path d="M12,-14 Q195,-150 220,-20 Q235,60 20,26 Z" fill="${c1}" stroke="${c2}" stroke-width="14"/>
+            <path d="M-14,24 Q-165,60 -125,140 Q-60,160 -12,54 Z" fill="${c1}" stroke="${c2}" stroke-width="12"/>
+            <path d="M14,24 Q165,60 125,140 Q60,160 12,54 Z" fill="${c1}" stroke="${c2}" stroke-width="12"/>
+            <circle cx="-152" cy="-34" r="14" fill="${c3}"/>
+            <circle cx="152" cy="-34" r="14" fill="${c3}"/>
+            <circle cx="-112" cy="96" r="11" fill="${c3}"/>
+            <circle cx="112" cy="96" r="11" fill="${c3}"/>
+            <path d="M-10,-60 Q-38,-112 -64,-122 M10,-60 Q38,-112 64,-122" stroke="${c2}" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <rect x="-15" y="-64" width="30" height="140" rx="15" fill="${c2}"/>
+            <circle cx="0" cy="-64" r="22" fill="${c2}"/>
+            <circle cx="-8" cy="-70" r="6" fill="#FFFFFF"/>
+            <circle cx="8" cy="-70" r="6" fill="#FFFFFF"/>
+          </g>
+        `;
+      } else if (archetype === 'frog' || archetype === 'turtle') {
+        subjectArt = `
+          <g transform="translate(400, 325)">
+            <ellipse cx="0" cy="145" rx="155" ry="24" fill="#0F172A" opacity="0.18"/>
+            <ellipse cx="-78" cy="118" rx="46" ry="22" fill="${c2}"/>
+            <ellipse cx="78" cy="118" rx="46" ry="22" fill="${c2}"/>
+            <ellipse cx="0" cy="34" rx="118" ry="96" fill="${c1}"/>
+            <ellipse cx="0" cy="52" rx="76" ry="62" fill="${c3}"/>
+            <ellipse cx="0" cy="-56" rx="98" ry="68" fill="${c1}"/>
+            <circle cx="-46" cy="-82" r="28" fill="${c3}"/>
+            <circle cx="46" cy="-82" r="28" fill="${c3}"/>
+            <circle cx="-46" cy="-82" r="13" fill="#0F172A"/>
+            <circle cx="46" cy="-82" r="13" fill="#0F172A"/>
+            <circle cx="-50" cy="-88" r="5" fill="#FFFFFF"/>
+            <circle cx="42" cy="-88" r="5" fill="#FFFFFF"/>
+            <path d="M-38,-36 Q0,-8 38,-36" stroke="#0F172A" stroke-width="7" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (archetype === 'bird') {
+        subjectArt = `
+          <g transform="translate(400, 315)">
+            <ellipse cx="0" cy="155" rx="125" ry="20" fill="#0F172A" opacity="0.16"/>
+            <polygon points="-75,45 -165,20 -150,72" fill="${c2}"/>
+            <ellipse cx="0" cy="25" rx="95" ry="82" fill="${c1}"/>
+            <ellipse cx="18" cy="36" rx="58" ry="54" fill="${c3}"/>
+            <circle cx="32" cy="-56" r="54" fill="${c1}"/>
+            <polygon points="80,-64 134,-48 80,-34" fill="${c2}"/>
+            <circle cx="48" cy="-64" r="12" fill="#FFFFFF"/>
+            <circle cx="51" cy="-64" r="6" fill="#0F172A"/>
+          </g>
+        `;
+      } else if (archetype === 'rosette-plant') {
+        subjectArt = `
+          <g transform="translate(400, 355)">
+            <ellipse cx="0" cy="135" rx="155" ry="22" fill="#0F172A" opacity="0.16"/>
+            <ellipse cx="-105" cy="75" rx="95" ry="32" fill="${c1}" transform="rotate(-18 -105 75)"/>
+            <ellipse cx="105" cy="75" rx="95" ry="32" fill="${c1}" transform="rotate(18 105 75)"/>
+            <ellipse cx="-82" cy="22" rx="85" ry="30" fill="${c1}" transform="rotate(-38 -82 22)"/>
+            <ellipse cx="82" cy="22" rx="85" ry="30" fill="${c1}" transform="rotate(38 82 22)"/>
+            <ellipse cx="-44" cy="-34" rx="74" ry="28" fill="${c1}" transform="rotate(-62 -44 -34)"/>
+            <ellipse cx="44" cy="-34" rx="74" ry="28" fill="${c1}" transform="rotate(62 44 -34)"/>
+            <ellipse cx="0" cy="-54" rx="28" ry="72" fill="${c1}"/>
+            <path d="M0,45 L0,-145" stroke="${c2}" stroke-width="18" stroke-linecap="round"/>
+            <ellipse cx="0" cy="-148" rx="46" ry="58" fill="${c2}"/>
+            <ellipse cx="0" cy="-148" rx="26" ry="36" fill="${c3}"/>
+          </g>
+        `;
+      } else if (archetype === 'carnivorous-plant' || archetype === 'tree-or-flower') {
+        subjectArt = `
+          <g transform="translate(400, 355)">
+            <ellipse cx="0" cy="135" rx="145" ry="22" fill="#0F172A" opacity="0.16"/>
+            <ellipse cx="-85" cy="95" rx="76" ry="28" fill="${c1}" transform="rotate(-18 -85 95)"/>
+            <ellipse cx="85" cy="95" rx="76" ry="28" fill="${c1}" transform="rotate(18 85 95)"/>
+            <path d="M-16,112 Q-60,12 -74,-60" stroke="${c1}" stroke-width="18" fill="none" stroke-linecap="round"/>
+            <path d="M16,112 Q60,8 76,-68" stroke="${c1}" stroke-width="18" fill="none" stroke-linecap="round"/>
+            <path d="M0,115 L0,-100" stroke="${c1}" stroke-width="22" fill="none" stroke-linecap="round"/>
+            <g transform="translate(0, -112)">
+              <circle cx="0" cy="0" r="68" fill="${c2}"/>
+              <circle cx="0" cy="0" r="44" fill="${c3}"/>
+              <circle cx="-14" cy="-8" r="6.5" fill="#0F172A"/>
+              <circle cx="14" cy="-8" r="6.5" fill="#0F172A"/>
+              <path d="M-14,14 Q0,26 14,14" stroke="#0F172A" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(-82, -64) rotate(-25)">
+              <ellipse cx="0" cy="0" rx="44" ry="28" fill="${c2}"/>
+              <ellipse cx="0" cy="0" rx="28" ry="16" fill="${c3}"/>
+            </g>
+            <g transform="translate(84, -72) rotate(25)">
+              <ellipse cx="0" cy="0" rx="44" ry="28" fill="${c2}"/>
+              <ellipse cx="0" cy="0" rx="28" ry="16" fill="${c3}"/>
+            </g>
+          </g>
+        `;
+      } else if (archetype === 'crystal-or-object') {
+        subjectArt = `
+          <g transform="translate(400, 315)">
+            <ellipse cx="0" cy="170" rx="150" ry="24" fill="#0F172A" opacity="0.22"/>
+            <polygon points="-125,34 -86,-98 26,-138 130,-72 145,46 60,125 -72,118" fill="${c1}" stroke="${c2}" stroke-width="8"/>
+            <polygon points="-86,-98 26,-138 20,-14 -66,20" fill="${c2}" opacity="0.55"/>
+            <polygon points="26,-138 130,-72 86,26 20,-14" fill="${c3}" opacity="0.45"/>
+            <polygon points="-152,-112 -142,-86 -116,-76 -142,-66 -152,-40 -162,-66 -188,-76 -162,-86" fill="#FEF08A"/>
+            <polygon points="156,-122 163,-102 183,-95 163,-88 156,-68 149,-88 129,-95 149,-102" fill="#38BDF8"/>
+          </g>
+        `;
+      } else {
+        // Mammal / Friendly Creature Default
+        subjectArt = `
+          <g transform="translate(400, 325)">
+            <ellipse cx="0" cy="148" rx="145" ry="22" fill="#0F172A" opacity="0.18"/>
+            <circle cx="-68" cy="-115" r="34" fill="${c1}"/>
+            <circle cx="68" cy="-115" r="34" fill="${c1}"/>
+            <circle cx="-68" cy="-115" r="18" fill="${c2}"/>
+            <circle cx="68" cy="-115" r="18" fill="${c2}"/>
+            <ellipse cx="0" cy="34" rx="108" ry="96" fill="${c1}"/>
+            <ellipse cx="0" cy="48" rx="68" ry="62" fill="${c3}"/>
+            <circle cx="0" cy="-56" r="76" fill="${c1}"/>
+            <circle cx="-28" cy="-68" r="14" fill="#FFFFFF"/>
+            <circle cx="28" cy="-68" r="14" fill="#FFFFFF"/>
+            <circle cx="-26" cy="-68" r="7" fill="#0F172A"/>
+            <circle cx="30" cy="-68" r="7" fill="#0F172A"/>
+            <ellipse cx="0" cy="-42" rx="16" ry="11" fill="#0F172A"/>
+            <path d="M-24,-24 Q0,-6 24,-24" stroke="#0F172A" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      const borderFrame = `<rect x="18" y="18" width="764" height="564" rx="34" fill="none" stroke="#F59E0B" stroke-width="8" opacity="0.8"/>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">${backdrop}${subjectArt}${borderFrame}</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // 8. FULL DISCOVERY PIPELINE & RESULT RENDERING
+    // =========================================================================
+    async function runDiscoveryPipeline(scanImageUrl, albumPhotoUrl) {
+      document.getElementById('scanningPreviewImg').src = scanImageUrl;
+      document.getElementById('scanningHeading').textContent = 'Searching for clues...';
+      document.getElementById('scanningSubtext').textContent = 'Looking up this discovery in the explorer guide!';
+
+      const step1 = document.getElementById('scanStep1');
+      const step2 = document.getElementById('scanStep2');
+      const step3 = document.getElementById('scanStep3');
+
+      step1.className = 'flex items-center gap-3 bg-jungle-light text-jungle-dark px-4 py-3 rounded-2xl font-bold text-sm border border-teal-300';
+      step2.className = 'flex items-center gap-3 bg-jungle-light text-jungle-dark px-4 py-3 rounded-2xl font-bold text-sm border border-teal-300 transition-colors';
+      step3.className = 'flex items-center gap-3 bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm border border-slate-200 transition-colors';
+
+      switchView('scanningView');
+
+      try {
+        const mimeType = scanImageUrl.substring(scanImageUrl.indexOf(':') + 1, scanImageUrl.indexOf(';'));
+        const base64Data = scanImageUrl.split(',')[1];
+
+        const info = await identifyPhotoWithGemini(base64Data, mimeType);
+
+        document.getElementById('scanningHeading').textContent = `Awesome! It's a ${info.name}!`;
+        document.getElementById('scanningSubtext').textContent = 'Painting a custom storybook illustration...';
+        step3.className = 'flex items-center gap-3 bg-gold-light text-amber-950 px-4 py-3 rounded-2xl font-bold text-sm border border-amber-300 transition-colors';
+
+        const discovery = {
+          id: 'disc_' + Date.now(),
+          savedAt: Date.now(),
+          dateLabel: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          photo: albumPhotoUrl || null,
+          illustration: null,
+          ...info
+        };
+
+        activeDiscovery = discovery;
+        renderResultCard(discovery, true);
+        switchView('resultView');
+
+        // Generate living-habitat Storybook Illustration (never copies the uploaded photo)
+        const illustrationUrl = await generateLivingHabitatIllustration(info);
+        discovery.illustration = illustrationUrl;
+        activeDiscovery = discovery;
+
+        document.getElementById('illustrationShimmer').classList.add('hidden');
+        document.getElementById('resultIllustrationImg').src = illustrationUrl;
+        setVisualViewMode('illustration');
+
+        await saveDiscoveryToAlbum(discovery);
+      } catch (err) {
+        console.error('Discovery scan failed:', err);
+        showToast('Oops! We had trouble scanning that picture. Please try again!');
+        switchView('homeView');
+      }
+    }
+
+    function renderResultCard(item, isPaintingIllustration = false) {
+      document.getElementById('resultCategoryPill').textContent = `${item.emoji || '🔍'} ${item.category || 'Discovery'}`;
+      document.getElementById('resultName').textContent = item.name || 'Amazing Discovery';
+      document.getElementById('resultSummary').textContent = item.summary || '';
+      document.getElementById('resultSize').textContent = item.sizeFact || 'Medium';
+      document.getElementById('resultDiet').textContent = item.foodFact || 'Nature';
+      document.getElementById('resultHabitat').textContent = item.habitatFact || 'Earth';
+
+      const factsContainer = document.getElementById('resultFunFactsList');
+      factsContainer.innerHTML = '';
+      (item.funFacts || []).forEach((fact, index) => {
+        const row = document.createElement('div');
+        row.className = 'bg-jungle-light/45 border-2 border-teal-200 rounded-2xl p-4 flex items-start gap-3.5';
+        row.innerHTML = `
+          <span class="text-2xl sm:text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center shadow-sm shrink-0 border border-teal-100">
+            ${fact.emoji || ['🌟', '🔎', '🎉'][index % 3]}
+          </span>
+          <p class="text-ink font-bold text-base sm:text-lg leading-snug pt-1">${escapeHtml(fact.text)}</p>
+        `;
+        factsContainer.appendChild(row);
+      });
+
+      const validIllus = item.illustration || buildStorybookVectorIllustration(item);
+      const validPhoto = item.photo || validIllus;
+
+      document.getElementById('resultUserPhotoImg').src = validPhoto;
+
+      const shimmer = document.getElementById('illustrationShimmer');
+      const illusImg = document.getElementById('resultIllustrationImg');
+      if (isPaintingIllustration) {
+        illusImg.removeAttribute('src');
+        shimmer.classList.remove('hidden');
+      } else {
+        shimmer.classList.add('hidden');
+        illusImg.src = validIllus;
+      }
+
+      setVisualViewMode('illustration');
+    }
+
+    function setVisualViewMode(mode) {
+      currentVisualMode = mode;
+      const grid = document.getElementById('visualCardsGrid');
+      const illusBox = document.getElementById('illustrationCardBox');
+      const photoBox = document.getElementById('photoCardBox');
+
+      const btnIllus = document.getElementById('toggleIllustrationBtn');
+      const btnPhoto = document.getElementById('togglePhotoBtn');
+      const btnCompare = document.getElementById('toggleCompareBtn');
+
+      const activeStyle = 'btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-gold text-ink border-b-4 border-gold-dark shadow-sm whitespace-nowrap';
+      const inactiveStyle = 'btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-sand border-b-4 whitespace-nowrap';
+
+      btnIllus.className = mode === 'illustration' ? activeStyle : inactiveStyle;
+      btnPhoto.className = mode === 'photo' ? activeStyle : inactiveStyle;
+      btnCompare.className = mode === 'compare' ? activeStyle : inactiveStyle;
+
+      if (mode === 'illustration') {
+        grid.className = 'grid grid-cols-1 gap-4';
+        illusBox.classList.remove('hidden');
+        photoBox.classList.add('hidden');
+      } else if (mode === 'photo') {
+        grid.className = 'grid grid-cols-1 gap-4';
+        illusBox.classList.add('hidden');
+        photoBox.classList.remove('hidden');
+      } else {
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        illusBox.classList.remove('hidden');
+        photoBox.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 9. READ OUT LOUD (WEB SPEECH SYNTHESIS)
+    // =========================================================================
+    function toggleReadOutLoud() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Read Out Loud is not supported on this browser.');
+        return;
+      }
+      if (isReadingOutLoud) {
+        stopReadOutLoud();
+        return;
+      }
+      if (!activeDiscovery) return;
+
+      const factsSpeech = (activeDiscovery.funFacts || [])
+        .map((f, i) => `Fun fact ${i + 1}: ${f.text}`)
+        .join(' ');
+      const script = `${activeDiscovery.name}! ${activeDiscovery.summary} Here are 3 awesome fun facts! ${factsSpeech}`;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(script);
+      utterance.rate = 0.95;
+      utterance.pitch = 1.08;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Natural'))) || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+
+      utterance.onstart = () => {
+        isReadingOutLoud = true;
+        document.getElementById('readOutLoudIcon').textContent = '⏹️';
+        document.getElementById('readOutLoudText').textContent = 'Stop Reading';
+        const bars = document.getElementById('readEqBars');
+        bars.classList.remove('hidden');
+        bars.classList.add('inline-flex');
+      };
+      utterance.onend = () => stopReadOutLoud();
+      utterance.onerror = () => stopReadOutLoud();
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopReadOutLoud() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isReadingOutLoud = false;
+      const icon = document.getElementById('readOutLoudIcon');
+      const text = document.getElementById('readOutLoudText');
+      const bars = document.getElementById('readEqBars');
+      if (icon) icon.textContent = '🔊';
+      if (text) text.textContent = 'Read Out Loud';
+      if (bars) {
+        bars.classList.add('hidden');
+        bars.classList.remove('inline-flex');
+      }
+    }
+
+    // =========================================================================
+    // 10. PERSISTENT MY ALBUM, BACKUP & VIEW NAVIGATION
+    // =========================================================================
+    function normalizeAlbumItem(item) {
+      if (!item.name && item.title) item.name = item.title;
+      // Migrate legacy userPhoto / photoUrl fields cleanly into item.photo
+      if (!item.photo && (item.userPhoto || item.photoUrl)) {
+        item.photo = item.userPhoto || item.photoUrl;
+      }
+      if (!item.illustration && item.illustrationUrl) {
+        item.illustration = item.illustrationUrl;
+      }
+      if (!item.illustration || !String(item.illustration).startsWith('data:image/')) {
+        item.illustration = buildStorybookVectorIllustration(item);
+      }
+      if (item.photo && !String(item.photo).startsWith('data:image/')) {
+        item.photo = null;
+      }
+      return item;
+    }
+
+    async function loadAlbumFromStorage() {
+      const loaded = await WonderStorage.loadAll();
+      albumItems = loaded.map(normalizeAlbumItem);
+      updateAlbumBadge();
+    }
+
+    async function saveDiscoveryToAlbum(item) {
+      const validIllus = (item.illustration && String(item.illustration).startsWith('data:image/'))
+        ? item.illustration
+        : buildStorybookVectorIllustration(item);
+
+      const savedRecord = {
+        ...item,
+        name: item.name || 'Discovery',
+        savedAt: item.savedAt || Date.now(),
+        photo: item.photo || null,
+        illustration: validIllus
+      };
+
+      albumItems.unshift(savedRecord);
+      if (albumItems.length > 40) {
+        albumItems = albumItems.slice(0, 40);
+      }
+
+      await WonderStorage.saveAll(albumItems);
+      updateAlbumBadge();
+    }
+
+    function updateAlbumBadge() {
+      const count = albumItems.length;
+      document.getElementById('albumCountBadge').textContent = count;
+      document.getElementById('albumSubtitle').textContent =
+        count === 1 ? '1 Awesome Discovery Saved!' : `${count} Awesome Discoveries Saved!`;
+    }
+
+    function openAlbumView() {
+      confirmDeleteId = null;
+      renderAlbumGrid();
+      switchView('albumView');
+    }
+
+    function renderAlbumGrid() {
+      const grid = document.getElementById('albumGrid');
+      const emptyBox = document.getElementById('albumEmptyBox');
+      updateAlbumBadge();
+
+      if (albumItems.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      grid.innerHTML = '';
+
+      albumItems.forEach(item => {
+        normalizeAlbumItem(item);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl border-4 border-sand shadow-md overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-0.5';
+
+        const isConfirming = confirmDeleteId === item.id;
+        const displayTitle = item.name || 'Discovery';
+        const validIllus = item.illustration;
+        const hasRealPhoto = Boolean(item.photo && item.photo !== validIllus);
+
+        // Display original photo (card.photo) by default when available; fallback to illustration for sample cards
+        const currentMode = albumCardViewModes[item.id] || (hasRealPhoto ? 'photo' : 'illustration');
+        const activeImgSrc = (currentMode === 'photo' && hasRealPhoto) ? item.photo : validIllus;
+
+        card.innerHTML = `
+          <div class="relative">
+            <div data-open-id="${item.id}" class="album-open-area cursor-pointer">
+              <div class="relative aspect-[4/3] bg-amber-50 overflow-hidden border-b-2 border-sand">
+                <img src="${activeImgSrc}" alt="${escapeHtml(displayTitle)}" class="w-full h-full object-cover" />
+                <span class="absolute top-3 left-3 bg-gold text-ink font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">
+                  ${escapeHtml(item.emoji || '🔍')} ${escapeHtml(item.category || 'Discovery')}
+                </span>
+                <span class="absolute bottom-2.5 right-2.5 bg-ink/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                  ${escapeHtml(item.dateLabel || '')}
+                </span>
+              </div>
+              <div class="p-4">
+                <h3 class="font-display font-bold text-xl text-ink line-clamp-1">${escapeHtml(displayTitle)}</h3>
+                <p class="text-slate-600 text-sm font-semibold line-clamp-2 mt-1">${escapeHtml(item.summary || '')}</p>
+              </div>
+            </div>
+            ${
+              hasRealPhoto
+                ? `<button type="button" data-flip-id="${item.id}" class="album-flip-art-btn btn-chunky absolute top-3 right-3 bg-white/95 hover:bg-amber-50 text-ink font-display font-bold text-[11px] px-2.5 py-1 rounded-full shadow-md border-2 border-sand flex items-center gap-1">
+                     <span>${currentMode === 'photo' ? '📸 My Photo' : '🎨 Storybook Art'}</span>
+                   </button>`
+                : ''
+            }
+          </div>
+
+          <div class="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
+            <button type="button" data-open-id="${item.id}" class="album-open-btn btn-chunky flex-1 bg-jungle-light hover:bg-teal-200 text-jungle-dark font-display font-bold py-2.5 px-3 rounded-xl text-sm">
+              📖 Open Card
+            </button>
+            ${
+              isConfirming
+                ? `<button type="button" data-confirm-delete="${item.id}" class="album-confirm-del-btn btn-chunky bg-red-600 text-white font-display font-bold py-2.5 px-3 rounded-xl text-xs">
+                     Remove
+                   </button>
+                   <button type="button" class="album-cancel-del-btn btn-chunky bg-slate-200 text-slate-700 font-display font-bold py-2.5 px-2.5 rounded-xl text-xs">
+                     Keep
+                   </button>`
+                : `<button type="button" data-ask-delete="${item.id}" title="Delete discovery" class="album-ask-del-btn btn-chunky bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-red-600 p-2.5 rounded-xl text-sm">
+                     🗑️
+                   </button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.album-flip-art-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cardId = btn.getAttribute('data-flip-id');
+          const current = albumCardViewModes[cardId] || 'photo';
+          albumCardViewModes[cardId] = current === 'photo' ? 'illustration' : 'photo';
+          renderAlbumGrid();
+        });
+      });
+
+      grid.querySelectorAll('.album-open-area, .album-open-btn').forEach(el => {
+        el.addEventListener('click', () => openSavedAlbumItem(el.getAttribute('data-open-id')));
+      });
+      grid.querySelectorAll('.album-ask-del-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          confirmDeleteId = el.getAttribute('data-ask-delete');
+          renderAlbumGrid();
+        });
+      });
+      grid.querySelectorAll('.album-cancel-del-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          confirmDeleteId = null;
+          renderAlbumGrid();
+        });
+      });
+      grid.querySelectorAll('.album-confirm-del-btn').forEach(el => {
+        el.addEventListener('click', async () => {
+          const targetId = el.getAttribute('data-confirm-delete');
+          albumItems = albumItems.filter(item => item.id !== targetId);
+          delete albumCardViewModes[targetId];
+          confirmDeleteId = null;
+          await WonderStorage.saveAll(albumItems);
+          renderAlbumGrid();
+          showToast('Removed from My Album.');
+        });
+      });
+    }
+
+    function openSavedAlbumItem(id) {
+      const found = albumItems.find(item => item.id === id);
+      if (!found) return;
+      normalizeAlbumItem(found);
+      activeDiscovery = found;
+      renderResultCard(found, false);
+      switchView('resultView');
+    }
+
+    function exportAlbumBackupJson() {
+      if (albumItems.length === 0) {
+        showToast('Your album is empty—scan a discovery first!');
+        return;
+      }
+      try {
+        const exportPayload = {
+          app: 'WonderSnap',
+          exportedAt: new Date().toISOString(),
+          discoveries: albumItems
+        };
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wondersnap-album-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`⬇️ Saved backup with ${albumItems.length} ${albumItems.length === 1 ? 'discovery' : 'discoveries'}!`);
+      } catch (err) {
+        showToast('Could not create backup file on this device.');
+      }
+    }
+
+    async function importAlbumBackupJson(file) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const importedList = Array.isArray(parsed) ? parsed : parsed?.discoveries;
+        if (!Array.isArray(importedList) || importedList.length === 0) {
+          showToast('No discoveries found in that backup file.');
+          return;
+        }
+        const existingIds = new Set(albumItems.map(i => i.id));
+        let addedCount = 0;
+        for (const entry of importedList) {
+          if (entry && (entry.name || entry.title)) {
+            normalizeAlbumItem(entry);
+            const itemId = entry.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+            if (!existingIds.has(itemId)) {
+              albumItems.push({ ...entry, id: itemId });
+              existingIds.add(itemId);
+              addedCount++;
+            }
+          }
+        }
+        albumItems.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        await WonderStorage.saveAll(albumItems);
+        renderAlbumGrid();
+        showToast(`📂 Loaded ${addedCount} ${addedCount === 1 ? 'discovery' : 'discoveries'} into My Album!`);
+      } catch (err) {
+        showToast('Could not read that backup file. Please choose a WonderSnap .json backup!');
+      }
+    }
+
+    function switchView(viewId) {
+      stopReadOutLoud();
+      ['homeView', 'scanningView', 'resultView', 'albumView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openInstallModal() {
+      document.getElementById('installModal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 4200);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBox').classList.add('hidden');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
