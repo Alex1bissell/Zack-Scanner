@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WonderSnap — Dino &amp; Nature Explorer</title>
 
-  <!-- Progressive Web App (PWA) & Mobile Home Screen Meta Tags -->
+  <!-- Progressive Web App (PWA) & iOS Home Screen Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="WonderSnap" />
@@ -104,11 +104,6 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200">
 
-  <!-- Off-Screen Native File Inputs (iOS Safari / WebKit Hit-Test Safe) -->
-  <input id="cameraInput" type="file" accept="image/*" capture="environment" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
-  <input id="uploadInput" type="file" accept="image/*" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
-  <input id="importBackupInput" type="file" accept=".json,application/json" style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0.05;" />
-
   <!-- Top Playful Header -->
   <header class="sticky top-0 z-30 bg-jungle text-white shadow-md border-b-4 border-jungle-dark">
     <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
@@ -131,9 +126,12 @@
         <div class="min-w-0">
           <h1 class="text-xl sm:text-3xl font-bold tracking-wide leading-none text-white whitespace-nowrap">WonderSnap</h1>
           <p class="text-[10px] sm:text-xs text-teal-100 font-bold tracking-wider uppercase mt-0.5 whitespace-nowrap">Dino &amp; Nature Explorer</p>
-      <!-- Header Right Actions: Standalone Key + Save to Phone + My Album -->
+        </div>
+      </button>
+
+      <!-- Header Right Actions: Parent Setup Key + Save to Phone + My Album -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="openApiKeyModalBtn" aria-label="Parent AI Setup" title="Parent AI Setup" class="hidden btn-chunky flex items-center gap-1 bg-teal-800/90 hover:bg-teal-700 text-amber-200 font-display font-bold px-2.5 py-2 sm:py-2.5 rounded-2xl border-2 border-amber-300/50 border-b-4 border-jungle-dark shadow-sm text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <button type="button" id="openApiKeyModalBtn" aria-label="Parent AI Setup" title="Parent AI Setup" class="btn-chunky flex items-center justify-center bg-teal-800/90 hover:bg-teal-700 text-amber-200 font-display font-bold px-2.5 py-2 sm:py-2.5 rounded-2xl border-2 border-amber-300/50 border-b-4 border-jungle-dark shadow-sm text-xs sm:text-sm whitespace-nowrap shrink-0">
           <span class="text-base sm:text-lg">🔑</span>
         </button>
 
@@ -167,19 +165,6 @@
     <!-- =================================================================== -->
     <section id="homeView" class="space-y-5 animate-slide-pop">
 
-      <!-- Subtle Dismissible In-App Preview Banner -->
-      <div id="iframeWarningBanner" class="hidden bg-amber-50 border-2 border-gold rounded-3xl p-4 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-start gap-2.5 text-left">
-            <span class="text-2xl shrink-0">🧭</span>
-            <p class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
-              <strong>Tip:</strong> You're viewing WonderSnap inside an in-app preview. Opening in <strong>Safari</strong> or your mobile browser gives the smoothest native camera experience—or use <strong>Live Camera</strong> or <strong>Paste Photo</strong> right below!
-            </p>
-          </div>
-          <button type="button" id="dismissIframeBannerBtn" aria-label="Dismiss tip" class="text-amber-800 hover:text-ink font-bold text-xl leading-none px-1 shrink-0">&times;</button>
-        </div>
-      </div>
-
       <!-- Main Hero Scanner Card -->
       <div id="dropZoneCard" class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-sand text-center transition-colors">
         <div class="inline-flex items-center gap-2 bg-jungle-light text-jungle-dark font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-teal-300 mb-3">
@@ -193,33 +178,60 @@
           Snap a dinosaur skeleton, animal, bug, plant, or cool rock to unlock fun facts and custom storybook art!
         </p>
 
-        <!-- Primary Action Buttons: Genuine <label for="..."> linked to off-screen native <input type="file"> -->
-        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
-          <label for="cameraInput" class="btn-chunky flex flex-col items-center justify-center gap-1.5 bg-jungle hover:bg-teal-700 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-jungle-dark shadow-md cursor-pointer select-none">
-            <span class="text-4xl sm:text-5xl">📸</span>
-            <span class="font-display text-xl sm:text-2xl font-bold">Take a Photo</span>
-            <span class="text-xs text-teal-100 font-bold">Opens rear camera</span>
-          </label>
+        <!-- Live Capture Status Banner -->
+        <div id="captureStatusBanner" class="hidden mt-4 max-w-md mx-auto bg-jungle-light text-jungle-dark border-2 border-teal-400 rounded-2xl px-4 py-2.5 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm">
+          <span class="text-lg">✨</span>
+          <span id="captureStatusText">Photo captured! Opening scanner...</span>
+        </div>
 
-          <label for="uploadInput" class="btn-chunky flex flex-col items-center justify-center gap-1.5 bg-skybright hover:bg-sky-600 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-skybright-dark shadow-md cursor-pointer select-none">
-            <span class="text-4xl sm:text-5xl">🖼️</span>
-            <span class="font-display text-xl sm:text-2xl font-bold">Upload a Picture</span>
-            <span class="text-xs text-sky-100 font-bold">From Photo Library</span>
-          </label>
+        <!-- Primary Action Buttons: Full-Cover Native File Inputs Inside <div class="relative overflow-hidden"> -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+          <!-- Take a Photo -->
+          <div id="cameraCardBtn" class="relative overflow-hidden btn-chunky bg-jungle hover:bg-teal-700 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-jungle-dark shadow-md select-none cursor-pointer">
+            <div class="pointer-events-none flex flex-col items-center justify-center gap-1.5">
+              <span class="text-4xl sm:text-5xl">📸</span>
+              <span class="font-display text-xl sm:text-2xl font-bold">Take a Photo</span>
+              <span class="text-xs text-teal-100 font-bold">Opens rear camera</span>
+            </div>
+            <input
+              id="cameraInput"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              aria-label="Take a Photo"
+              style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.001; z-index: 20; cursor: pointer;"
+            />
+          </div>
+
+          <!-- Upload a Picture -->
+          <div id="uploadCardBtn" class="relative overflow-hidden btn-chunky bg-skybright hover:bg-sky-600 text-white p-5 sm:p-6 rounded-3xl border-b-4 border-skybright-dark shadow-md select-none cursor-pointer">
+            <div class="pointer-events-none flex flex-col items-center justify-center gap-1.5">
+              <span class="text-4xl sm:text-5xl">🖼️</span>
+              <span class="font-display text-xl sm:text-2xl font-bold">Upload a Picture</span>
+              <span class="text-xs text-sky-100 font-bold">From Photo Library</span>
+            </div>
+            <input
+              id="uploadInput"
+              type="file"
+              accept="image/*"
+              aria-label="Upload a Picture"
+              style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.001; z-index: 20; cursor: pointer;"
+            />
+          </div>
         </div>
 
         <!-- Unobstructed Native File Picker Strip -->
-        <div class="mt-5 pt-4 border-t-2 border-sand max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 text-xs sm:text-sm text-stone-700 font-bold">
-          <label for="standardFileInput" class="whitespace-nowrap">Or use standard picker:</label>
+        <div id="fallbackPickerStrip" class="mt-5 pt-4 border-t-2 border-sand max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 text-xs sm:text-sm text-stone-700 font-bold">
+          <span>Or use standard picker:</span>
           <input
-            id="standardFileInput"
+            id="fallbackFileInput"
             type="file"
             accept="image/*"
-            class="text-sm text-stone-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 max-w-full"
+            class="text-sm text-stone-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 max-w-full cursor-pointer"
           />
         </div>
 
-        <!-- Secondary Action Buttons: Live Camera Viewfinder & Paste Photo -->
+        <!-- Quick-Action Buttons: Live Camera Viewfinder & Paste Photo -->
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 max-w-xl mx-auto">
           <button type="button" id="openLiveCameraBtn" class="btn-chunky flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-950 font-display font-bold px-4 py-3 rounded-2xl border-2 border-amber-300 border-b-4 text-sm sm:text-base shadow-sm">
             <span class="text-lg">🎥</span>
@@ -233,14 +245,14 @@
         </div>
       </div>
 
-      <!-- 4 Instant Built-In Sample Pictures -->
+      <!-- 4 Built-In Offline Sample Cards -->
       <div class="bg-sand/85 rounded-3xl p-5 sm:p-6 border-2 border-amber-200/90">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h3 class="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
             <span>🧪</span> Try a Sample Picture
           </h3>
           <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-gold-light px-3 py-1 rounded-full border border-amber-300 whitespace-nowrap">
-            Instant Test
+            Works Offline
           </span>
         </div>
         <p class="text-sm text-slate-600 font-semibold mb-4">
@@ -248,7 +260,7 @@
         </p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <!-- Sample 1: T-Rex Skeleton -->
+          <!-- Sample 1: Tyrannosaurus Rex -->
           <button type="button" data-sample="trex" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
             <div class="w-full aspect-[4/3] rounded-xl bg-amber-100/80 flex items-center justify-center overflow-hidden border border-amber-200">
               <svg viewBox="0 0 160 120" class="w-full h-full">
@@ -259,7 +271,7 @@
                 <path d="M52,65 L52,78 M62,62 L62,76 M72,59 L72,73 M82,55 L82,69" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>
               </svg>
             </div>
-            <span class="font-display font-bold text-sm text-ink leading-tight">T-Rex Skeleton</span>
+            <span class="font-display font-bold text-sm text-ink leading-tight">Tyrannosaurus Rex</span>
           </button>
 
           <!-- Sample 2: Monarch Butterfly -->
@@ -296,24 +308,22 @@
             <span class="font-display font-bold text-sm text-ink leading-tight">Venus Flytrap</span>
           </button>
 
-          <!-- Sample 4: Triceratops -->
-          <button type="button" data-sample="triceratops" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
-            <div class="w-full aspect-[4/3] rounded-xl bg-orange-100/80 flex items-center justify-center overflow-hidden border border-orange-200">
+          <!-- Sample 4: Amethyst Geode -->
+          <button type="button" data-sample="geode" class="sample-btn btn-chunky bg-white hover:bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 border-b-4 text-center flex flex-col items-center gap-2 shadow-sm">
+            <div class="w-full aspect-[4/3] rounded-xl bg-purple-100/80 flex items-center justify-center overflow-hidden border border-purple-200">
               <svg viewBox="0 0 160 120" class="w-full h-full">
-                <rect width="160" height="120" fill="#FFEDD5"/>
-                <rect y="94" width="160" height="26" fill="#4ADE80"/>
-                <ellipse cx="66" cy="70" rx="34" ry="20" fill="#EA580C"/>
-                <rect x="44" y="82" width="10" height="18" rx="4" fill="#C2410C"/>
-                <rect x="80" y="82" width="10" height="18" rx="4" fill="#C2410C"/>
-                <path d="M34,68 L14,76 L36,78 Z" fill="#EA580C"/>
-                <ellipse cx="102" cy="56" rx="14" ry="18" fill="#F59E0B" transform="rotate(-15 102 56)"/>
-                <ellipse cx="114" cy="62" rx="16" ry="12" fill="#EA580C"/>
-                <polygon points="118,54 142,44 124,60" fill="#FFFBEB"/>
-                <polygon points="128,62 144,61 128,67" fill="#FFFBEB"/>
-                <circle cx="115" cy="59" r="3" fill="#1E293B"/>
+                <rect width="160" height="120" fill="#F3E8FF"/>
+                <ellipse cx="80" cy="64" rx="52" ry="40" fill="#57534E"/>
+                <ellipse cx="80" cy="64" rx="43" ry="32" fill="#E9D5FF"/>
+                <polygon points="56,66 64,42 74,66" fill="#9333EA"/>
+                <polygon points="72,70 82,36 92,70" fill="#7E22CE"/>
+                <polygon points="88,68 98,44 106,68" fill="#A855F7"/>
+                <polygon points="64,82 74,56 84,82" fill="#6B21A8"/>
+                <polygon points="80,84 90,58 100,84" fill="#9333EA"/>
+                <polygon points="46,24 49,31 56,34 49,37 46,44 43,37 36,34 43,31" fill="#FACC15"/>
               </svg>
             </div>
-            <span class="font-display font-bold text-sm text-ink leading-tight">Triceratops</span>
+            <span class="font-display font-bold text-sm text-ink leading-tight">Amethyst Geode</span>
           </button>
         </div>
       </div>
@@ -328,7 +338,7 @@
           <img id="scanningPreviewImg" src="" alt="Scanning photo" class="w-full h-full object-cover" />
           <!-- Sweeping Emerald Scan Line -->
           <div class="absolute inset-x-0 top-1/2 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-85 shadow-[0_0_12px_#34D399] animate-pulse pointer-events-none"></div>
-          <!-- Transparent Magnifying Glass Lens (NO white background!) -->
+          <!-- Transparent See-Through Magnifying Glass Lens (NO white background!) -->
           <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center animate-lens">
               <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_10px_rgba(15,23,42,0.45)]" aria-hidden="true">
@@ -349,7 +359,7 @@
         </div>
 
         <h2 id="scanningHeading" class="text-2xl sm:text-3xl font-bold text-ink mt-6">
-          Opening your picture...
+          Photo captured! Opening scanner...
         </h2>
         <p id="scanningSubtext" class="text-slate-600 font-semibold text-base mt-1">
           Looking closely at all the clues!
@@ -398,7 +408,7 @@
           <span id="resultCategoryPill" class="inline-flex items-center gap-1.5 bg-jungle-light text-jungle-dark font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-teal-300">
             🦖 Dinosaur
           </span>
-          <span class="text-xs font-extrabold text-jungle bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+          <span id="savedAlbumConfirmBadge" class="text-xs font-extrabold text-jungle bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
             ✅ Saved to My Album
           </span>
         </div>
@@ -407,10 +417,10 @@
           <h2 id="resultName" class="text-3xl sm:text-4xl font-bold text-ink leading-tight">Tyrannosaurus Rex</h2>
         </div>
 
-        <!-- 3 View Toggle Pills: Storybook Illustration | My Photo | Side-by-Side -->
+        <!-- View Toggle Pills: Storybook Art | My Photo | Side-by-Side -->
         <div class="flex flex-wrap gap-2">
           <button type="button" id="toggleIllustrationBtn" class="btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-gold text-ink border-b-4 border-gold-dark shadow-sm whitespace-nowrap">
-            🎨 Storybook Illustration
+            🎨 Storybook Art
           </button>
           <button type="button" id="togglePhotoBtn" class="btn-chunky flex-1 sm:flex-none px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-600 border-2 border-sand border-b-4 whitespace-nowrap">
             📸 My Photo
@@ -423,7 +433,7 @@
         <!-- Visual Cards Grid -->
         <div id="visualCardsGrid" class="grid grid-cols-1 gap-4">
           <div id="illustrationCardBox" class="relative rounded-3xl overflow-hidden border-4 border-gold bg-amber-50 aspect-[4/3] shadow-inner">
-            <img id="resultIllustrationImg" alt="Storybook Illustration" class="w-full h-full object-cover" />
+            <img id="resultIllustrationImg" alt="Storybook Art" class="w-full h-full object-cover" />
             <span class="absolute top-3 left-3 bg-gold/95 text-ink font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">
               🎨 Storybook Art
             </span>
@@ -448,18 +458,14 @@
           <p id="resultSummary" class="text-ink font-bold text-base sm:text-lg leading-relaxed"></p>
         </div>
 
-        <!-- 3 Quick Explorer Stats -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Explorer Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">📏 How Big?</div>
-            <div id="resultSize" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
-          </div>
-          <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🍽️ What Does It Eat?</div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">🍽️ Diet &amp; Type</div>
             <div id="resultDiet" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
           </div>
           <div class="bg-sunny rounded-2xl p-3.5 border-2 border-sand">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">🌍 Where Does It Live?</div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">🌍 Habitat &amp; Where Found</div>
             <div id="resultHabitat" class="font-bold text-sm sm:text-base text-ink mt-1"></div>
           </div>
         </div>
@@ -517,10 +523,19 @@
             <button type="button" id="exportBackupBtn" class="btn-chunky inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-display font-bold px-3.5 py-2 rounded-xl border border-amber-300 border-b-2 text-xs sm:text-sm whitespace-nowrap">
               <span>⬇️</span> Save Backup
             </button>
-            <label for="importBackupInput" class="btn-chunky inline-flex items-center gap-1.5 bg-skybright-light hover:bg-sky-200 text-sky-950 font-display font-bold px-3.5 py-2 rounded-xl border border-sky-300 border-b-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer select-none">
-              <span>📂</span>
-              <span>Load Backup</span>
-            </label>
+            <div class="relative overflow-hidden btn-chunky inline-flex items-center gap-1.5 bg-skybright-light hover:bg-sky-200 text-sky-950 font-display font-bold px-3.5 py-2 rounded-xl border border-sky-300 border-b-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer select-none">
+              <div class="pointer-events-none inline-flex items-center gap-1.5">
+                <span>📂</span>
+                <span>Load Backup</span>
+              </div>
+              <input
+                id="importBackupInput"
+                type="file"
+                accept=".json,application/json"
+                aria-label="Load Backup"
+                style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.001; z-index: 20; cursor: pointer;"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -571,7 +586,7 @@
             <span>🍎</span> iPhone &amp; iPad (Safari)
           </div>
           <p>1. Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom of Safari.</p>
-          <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+          <p>2. Scroll down and tap <strong>Add to Home Screen</strong>, then leave <strong>Open as Web App</strong> on.</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border-2 border-sand space-y-1.5">
@@ -675,7 +690,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: PARENT SETUP — STANDALONE GEMINI API KEY & ONE-TAP LINK      -->
+  <!-- MODAL 4: PARENT SETUP — FREE AI SCANNER & ONE-TAP SETUP LINK          -->
   <!-- ===================================================================== -->
   <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-sunny rounded-3xl max-w-md w-full border-4 border-gold shadow-2xl overflow-hidden my-auto animate-slide-pop">
@@ -693,8 +708,8 @@
       </div>
 
       <div class="p-5 space-y-4 text-sm text-slate-700 font-semibold">
-        <p class="leading-relaxed">
-          Because WonderSnap is now running on its own standalone website, paste a free <strong>Google AI Studio API key</strong> once below so it can identify Zack's photos:
+        <p id="parentSetupPromptText" class="leading-relaxed text-ink font-bold bg-amber-100/80 p-3 rounded-2xl border border-amber-300">
+          One-time parent setup: paste your free Google AI key below to scan your photo!
         </p>
 
         <div class="bg-white rounded-2xl p-3.5 border-2 border-sand space-y-1.5 text-xs">
@@ -718,15 +733,15 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button type="button" id="saveApiKeyBtn" class="btn-chunky bg-jungle hover:bg-teal-700 text-white font-display font-bold py-3 px-4 rounded-2xl border-b-4 border-jungle-dark text-sm sm:text-base shadow-sm">
-            ✅ Save &amp; Start Scanning
+            ✅ Save &amp; Scan
           </button>
           <button type="button" id="copyMagicLinkBtn" class="btn-chunky bg-gold hover:bg-amber-400 text-ink font-display font-bold py-3 px-4 rounded-2xl border-b-4 border-gold-dark text-sm sm:text-base shadow-sm">
-            🔗 Copy One-Tap Link
+            🔗 Copy One-Tap Setup Link
           </button>
         </div>
 
         <p class="text-[11px] text-slate-500 font-bold leading-snug bg-amber-50/90 p-3 rounded-xl border border-amber-200">
-          ✨ <strong>Magic Setup Tip:</strong> Tap <strong>Copy One-Tap Link</strong> after saving your key and text that link to Zack's iPhone/iPad—opening it saves the key silently and hides it from the web address!
+          ✨ <strong>Magic Setup Tip:</strong> Tap <strong>Copy One-Tap Setup Link</strong> after saving your key and text that link to Zack’s device—opening it saves the key silently and hides it from the web address!
         </p>
       </div>
     </div>
@@ -734,11 +749,11 @@
 
   <script>
     // =========================================================================
-    // 1. STATE, 3-TIER PERSISTENT STORAGE (WonderStorage) & INITIALIZATION
+    // 1. STATE, RUNTIME CONFIG & 3-TIER PERSISTENT STORAGE (WonderStorage)
     // =========================================================================
+    const apiKey = ""; // Injected automatically when running inside Gemini Canvas
     const ALBUM_STORAGE_KEY = 'wondersnap_album_v5';
     const API_KEY_STORAGE_KEY = 'wondersnap_gemini_api_key';
-    const CANVAS_RUNTIME_KEY = ""; // Automatically populated when running inside Gemini Canvas
     const LEGACY_ALBUM_KEYS = ['wondersnap_album_v4', 'wondersnap_album_v3', 'wondersnap_album_v2', 'wondersnap_album_v1'];
     const WINDOW_NAME_PREFIX = 'WONDERSNAP_ALBUM_BACKUP::';
 
@@ -751,8 +766,70 @@
     let liveVideoStream = null;
     let liveFacingMode = 'environment';
     let isProcessingPhoto = false;
-    let albumCardViewModes = {}; // Tracks per-card 'photo' | 'illustration' toggle in My Album
-    let pendingScanPair = null; // Stores { scanImageUrl, albumPhotoUrl } if parent setup is needed first
+    let albumCardViewModes = {};
+    let pendingScanDataUrl = null;
+    let pendingAlbumPhotoUrl = null;
+
+    // Deduplicate processed File objects across change, input, focus, and polling listeners
+    const processedFilesWeakSet = new WeakSet();
+    let activePickerWatcherTimer = null;
+
+    const WonderStorage = {
+      dbName: 'WonderSnapAlbumDB',
+      storeName: 'discoveries',
+      activeBackend: 'localStorage',
+
+      async requestPersistentStorage() {
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            await navigator.storage.persist();
+          }
+        } catch (e) {
+          // Ignore if unsupported
+        }
+      },
+
+      openDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async readFromIndexedDb() {
+        const db = await this.openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const store = tx.objectStore(this.storeName);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = Array.isArray(req.result) ? req.result : [];
+            list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async writeToIndexedDb(items) {
+        const db = await this.openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          const store = tx.objectStore(this.storeName);
+          store.clear();
+          items.forEach((item, idx) => {
+            store.put({
               ...item,
               savedAt: item.savedAt || (Date.now() - idx)
             });
@@ -779,7 +856,7 @@
             }
           }
         } catch (e) {
-          // Ignore storage read errors
+          // Ignore read errors
         }
         return [];
       },
@@ -899,17 +976,19 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       ingestMagicSetupKeyFromUrl();
-      initStandaloneKeyUi();
-      detectRestrictedIframeEnvironment();
+      updateApiKeyBadgeState();
       initPwaAssets();
       bindUiEventListeners();
-      bindCleanFileInputs();
+      bindBulletproofFileInputs();
       bindPasteAndDropHandlers();
       loadAlbumFromStorage();
     });
 
+    // =========================================================================
+    // 2. SEAMLESS STANDALONE GITHUB PAGES + GEMINI CANVAS API KEY MANAGEMENT
+    // =========================================================================
     function isRunningInsideGeminiCanvas() {
-      if (CANVAS_RUNTIME_KEY && CANVAS_RUNTIME_KEY.trim().length > 0) return true;
+      if (apiKey && apiKey.trim().length > 0) return true;
       try {
         const host = window.location.hostname || '';
         const ancestorOrigins = window.location.ancestorOrigins ? Array.from(window.location.ancestorOrigins).join(' ') : '';
@@ -922,14 +1001,14 @@
       return false;
     }
 
-    function getActiveGeminiApiKey() {
-      if (CANVAS_RUNTIME_KEY && CANVAS_RUNTIME_KEY.trim().length > 0) {
-        return CANVAS_RUNTIME_KEY.trim();
+    function getResolvedGeminiApiKey() {
+      if (apiKey && apiKey.trim().length > 0) {
+        return apiKey.trim();
       }
       try {
-        const saved = localStorage.getItem(API_KEY_STORAGE_KEY);
-        if (saved && saved.trim().length > 0) {
-          return saved.trim();
+        const stored = localStorage.getItem(API_KEY_STORAGE_KEY);
+        if (stored && stored.trim().length > 0) {
+          return stored.trim();
         }
       } catch (e) {
         // Ignore storage errors
@@ -963,19 +1042,10 @@
       }
     }
 
-    function initStandaloneKeyUi() {
-      const keyBtn = document.getElementById('openApiKeyModalBtn');
-      if (!keyBtn) return;
-      if (!isRunningInsideGeminiCanvas()) {
-        keyBtn.classList.remove('hidden');
-        updateApiKeyBadgeState();
-      }
-    }
-
     function updateApiKeyBadgeState() {
       const keyBtn = document.getElementById('openApiKeyModalBtn');
       const statusText = document.getElementById('apiKeyStatusText');
-      const hasKey = Boolean(getActiveGeminiApiKey());
+      const hasKey = Boolean(getResolvedGeminiApiKey()) || isRunningInsideGeminiCanvas();
       if (keyBtn) {
         keyBtn.title = hasKey ? 'Parent AI Setup (Connected)' : 'Parent AI Setup (Tap to connect key)';
       }
@@ -987,10 +1057,14 @@
       }
     }
 
-    function openApiKeyModal() {
+    function openApiKeyModal(customPromptMessage) {
       const input = document.getElementById('geminiApiKeyInput');
+      const promptEl = document.getElementById('parentSetupPromptText');
       if (input) {
-        input.value = getActiveGeminiApiKey();
+        input.value = getResolvedGeminiApiKey();
+      }
+      if (promptEl && customPromptMessage) {
+        promptEl.textContent = customPromptMessage;
       }
       updateApiKeyBadgeState();
       document.getElementById('apiKeyModal').classList.remove('hidden');
@@ -1017,16 +1091,18 @@
       closeApiKeyModal();
       showToast('✅ AI Scanner connected!');
 
-      if (pendingScanPair) {
-        const queued = pendingScanPair;
-        pendingScanPair = null;
-        await runDiscoveryPipeline(queued.scanImageUrl, queued.albumPhotoUrl);
+      if (pendingScanDataUrl) {
+        const queuedScanUrl = pendingScanDataUrl;
+        const queuedAlbumUrl = pendingAlbumPhotoUrl;
+        pendingScanDataUrl = null;
+        pendingAlbumPhotoUrl = null;
+        await runDiscoveryPipeline(queuedScanUrl, queuedAlbumUrl);
       }
     }
 
     function copyMagicSetupLink() {
       const input = document.getElementById('geminiApiKeyInput');
-      const keyToShare = ((input ? input.value : '') || getActiveGeminiApiKey()).trim();
+      const keyToShare = ((input ? input.value : '') || getResolvedGeminiApiKey()).trim();
       if (!keyToShare || keyToShare.length < 20) {
         showToast('Enter and save your Gemini API key first!');
         return;
@@ -1038,8 +1114,7 @@
         // Ignore
       }
 
-      const baseUrl = window.location.origin + window.location.pathname;
-      const magicUrl = `${baseUrl}#key=${encodeURIComponent(keyToShare)}`;
+      const magicUrl = window.location.origin + window.location.pathname + '#key=' + encodeURIComponent(keyToShare);
 
       const tempInput = document.createElement('input');
       tempInput.value = magicUrl;
@@ -1065,7 +1140,7 @@
     }
 
     // =========================================================================
-    // 2. PWA HOME-SCREEN ICON & MANIFEST GENERATOR
+    // 3. PWA HOME-SCREEN ICON & MANIFEST GENERATOR
     // =========================================================================
     function initPwaAssets() {
       try {
@@ -1145,7 +1220,7 @@
     }
 
     // =========================================================================
-    // 3. UI EVENT BINDINGS & CLEAN NATIVE FILE INPUTS
+    // 4. UI EVENT BINDINGS & BULLETPROOF iOS FILE INPUT PIPELINE
     // =========================================================================
     function bindUiEventListeners() {
       document.getElementById('homeLogoBtn').addEventListener('click', () => switchView('homeView'));
@@ -1154,13 +1229,6 @@
       document.getElementById('closeSaveModalXBtn').addEventListener('click', closeInstallModal);
       document.getElementById('closeSaveModalDoneBtn').addEventListener('click', closeInstallModal);
       document.getElementById('closeToastBtn').addEventListener('click', hideToast);
-
-      const dismissBannerBtn = document.getElementById('dismissIframeBannerBtn');
-      if (dismissBannerBtn) {
-        dismissBannerBtn.addEventListener('click', () => {
-          document.getElementById('iframeWarningBanner').classList.add('hidden');
-        });
-      }
 
       document.getElementById('triggerPwaInstallBtn').addEventListener('click', async () => {
         if (!deferredPwaPrompt) return;
@@ -1190,14 +1258,20 @@
         if (e.target.id === 'pastePhotoModal') closePastePhotoModal();
       });
 
-      // Standalone Parent API Key Setup modal
-      document.getElementById('openApiKeyModalBtn').addEventListener('click', openApiKeyModal);
+      // Parent AI Key Setup modal
+      document.getElementById('openApiKeyModalBtn').addEventListener('click', () => {
+        openApiKeyModal('One-time parent setup: paste your free Google AI key below to scan your photo!');
+      });
       document.getElementById('closeApiKeyModalBtn').addEventListener('click', closeApiKeyModal);
       document.getElementById('saveApiKeyBtn').addEventListener('click', handleSaveApiKey);
       document.getElementById('copyMagicLinkBtn').addEventListener('click', copyMagicSetupLink);
       document.getElementById('apiKeyModal').addEventListener('click', (e) => {
         if (e.target.id === 'apiKeyModal') closeApiKeyModal();
       });
+
+      // 4 Built-in Offline Sample Cards
+      document.querySelectorAll('.sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => launchSampleDiscovery(btn.getAttribute('data-sample')));
       });
 
       // Result view controls
@@ -1216,52 +1290,155 @@
       document.getElementById('exportBackupBtn').addEventListener('click', exportAlbumBackupJson);
     }
 
-    // Direct, clean onchange handlers (no touchstart/pointerdown interceptors, no DOM cloning)
-    function bindCleanFileInputs() {
-      const cameraInput = document.getElementById('cameraInput');
-      const uploadInput = document.getElementById('uploadInput');
-      const standardFileInput = document.getElementById('standardFileInput');
+    function showCaptureStatusBanner(message) {
+      const banner = document.getElementById('captureStatusBanner');
+      const textEl = document.getElementById('captureStatusText');
+      if (banner && textEl) {
+        textEl.textContent = message;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function hideCaptureStatusBanner() {
+      const banner = document.getElementById('captureStatusBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function stopPickerWatcher() {
+      if (activePickerWatcherTimer) {
+        clearInterval(activePickerWatcherTimer);
+        activePickerWatcherTimer = null;
+      }
+    }
+
+    // Active 200ms polling watcher for 2 minutes after user taps Take a Photo / Upload a Picture / Fallback Picker
+    function startPickerWatcher() {
+      stopPickerWatcher();
+      const startedAt = Date.now();
+      const maxDurationMs = 120000; // 2 minutes
+
+      activePickerWatcherTimer = setInterval(() => {
+        if (Date.now() - startedAt > maxDurationMs) {
+          stopPickerWatcher();
+          return;
+        }
+        checkAllImageInputsNow();
+      }, 200);
+    }
+
+    function checkAllImageInputsNow() {
+      const inputIds = ['cameraInput', 'uploadInput', 'fallbackFileInput'];
+      for (const id of inputIds) {
+        const inputEl = document.getElementById(id);
+        if (inputEl && inputEl.files && inputEl.files.length > 0) {
+          const file = inputEl.files[0];
+          if (file && !processedFilesWeakSet.has(file)) {
+            stopPickerWatcher();
+            consumeFileFromInput(file, inputEl);
+            return;
+          }
+        }
+      }
+    }
+
+    async function waitForNonEmptyFile(file, timeoutMs = 2500) {
+      if (file && file.size > 0) return file;
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        if (file && file.size > 0) return file;
+      }
+      return file;
+    }
+
+    async function consumeFileFromInput(file, inputEl) {
+      if (!file || processedFilesWeakSet.has(file)) return;
+      processedFilesWeakSet.add(file);
+
+      // Immediate visual feedback on home card + transition to scanning screen
+      showCaptureStatusBanner('Photo captured! Opening scanner...');
+      showImmediateScanningState('');
+
+      try {
+        const readyFile = await waitForNonEmptyFile(file, 2500);
+        await handleSelectedFile(readyFile, true);
+      } finally {
+        // Reset input.value ONLY inside finally after decoding finishes
+        if (inputEl) {
+          try {
+            inputEl.value = '';
+          } catch (e) {
+            // Ignore reset restriction
+          }
+        }
+      }
+    }
+
+    function bindBulletproofFileInputs() {
+      const imageInputs = [
+        document.getElementById('cameraInput'),
+        document.getElementById('uploadInput'),
+        document.getElementById('fallbackFileInput')
+      ];
+
+      imageInputs.forEach((inputEl) => {
+        if (!inputEl) return;
+
+        const onFileEvent = () => {
+          const file = inputEl.files && inputEl.files[0];
+          if (file && !processedFilesWeakSet.has(file)) {
+            stopPickerWatcher();
+            consumeFileFromInput(file, inputEl);
+          }
+        };
+
+        inputEl.addEventListener('change', onFileEvent);
+        inputEl.addEventListener('input', onFileEvent);
+      });
+
+      // Trigger active 200ms polling watcher on pointerdown/click of the button containers & fallback strip
+      ['cameraCardBtn', 'uploadCardBtn', 'fallbackPickerStrip'].forEach((containerId) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.addEventListener('pointerdown', startPickerWatcher, { passive: true });
+        el.addEventListener('click', startPickerWatcher, { passive: true });
+      });
+
+      // iOS Safari / Standalone PWA return-from-picker lifecycle checks
+      window.addEventListener('focus', () => {
+        setTimeout(checkAllImageInputsNow, 50);
+        setTimeout(checkAllImageInputsNow, 300);
+        setTimeout(checkAllImageInputsNow, 800);
+      });
+
+      window.addEventListener('pageshow', () => {
+        setTimeout(checkAllImageInputsNow, 50);
+        setTimeout(checkAllImageInputsNow, 300);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          setTimeout(checkAllImageInputsNow, 50);
+          setTimeout(checkAllImageInputsNow, 300);
+          setTimeout(checkAllImageInputsNow, 800);
+        }
+      });
+
+      // Backup JSON import input
       const importInput = document.getElementById('importBackupInput');
-
-      cameraInput.onchange = async () => {
-        const file = cameraInput.files && cameraInput.files[0];
-        if (!file) return;
-        try {
-          await handleSelectedFile(file);
-        } finally {
-          cameraInput.value = '';
-        }
-      };
-
-      uploadInput.onchange = async () => {
-        const file = uploadInput.files && uploadInput.files[0];
-        if (!file) return;
-        try {
-          await handleSelectedFile(file);
-        } finally {
-          uploadInput.value = '';
-        }
-      };
-
-      standardFileInput.onchange = async () => {
-        const file = standardFileInput.files && standardFileInput.files[0];
-        if (!file) return;
-        try {
-          await handleSelectedFile(file);
-        } finally {
-          standardFileInput.value = '';
-        }
-      };
-
-      importInput.onchange = async () => {
-        const file = importInput.files && importInput.files[0];
-        if (!file) return;
-        try {
-          await importAlbumBackupJson(file);
-        } finally {
-          importInput.value = '';
-        }
-      };
+      if (importInput) {
+        const onBackupSelected = async () => {
+          const file = importInput.files && importInput.files[0];
+          if (!file) return;
+          try {
+            await importAlbumBackupJson(file);
+          } finally {
+            importInput.value = '';
+          }
+        };
+        importInput.addEventListener('change', onBackupSelected);
+        importInput.addEventListener('input', onBackupSelected);
+      }
     }
 
     function bindPasteAndDropHandlers() {
@@ -1277,7 +1454,10 @@
         e.preventDefault();
         dropCard.classList.remove('border-jungle', 'bg-teal-50/40');
         const file = e.dataTransfer?.files?.[0];
-        if (file) handleSelectedFile(file);
+        if (file && !processedFilesWeakSet.has(file)) {
+          processedFilesWeakSet.add(file);
+          handleSelectedFile(file, false);
+        }
       });
 
       document.addEventListener('paste', (e) => {
@@ -1286,10 +1466,11 @@
         for (const item of items) {
           if (item.type.startsWith('image/')) {
             const file = item.getAsFile();
-            if (file) {
+            if (file && !processedFilesWeakSet.has(file)) {
+              processedFilesWeakSet.add(file);
               e.preventDefault();
               closePastePhotoModal();
-              handleSelectedFile(file);
+              handleSelectedFile(file, false);
               return;
             }
           }
@@ -1312,7 +1493,7 @@
           } else {
             fetch(src)
               .then(r => r.blob())
-              .then(blob => handleSelectedFile(blob))
+              .then(blob => handleSelectedFile(blob, false))
               .catch(() => showToast('Could not read pasted image. Try Save to Photos and Upload!'));
           }
         }
@@ -1320,7 +1501,7 @@
     }
 
     // =========================================================================
-    // 4. IN-APP LIVE CAMERA VIEWFINDER & CLIPBOARD PASTE HELPERS
+    // 5. IN-APP LIVE CAMERA VIEWFINDER & CLIPBOARD PASTE HELPERS
     // =========================================================================
     async function openLiveCameraModal() {
       const modal = document.getElementById('liveCameraModal');
@@ -1422,7 +1603,7 @@
           if (imgType) {
             const blob = await clipItem.getType(imgType);
             closePastePhotoModal();
-            await handleSelectedFile(blob);
+            await handleSelectedFile(blob, false);
             return;
           }
         }
@@ -1449,12 +1630,16 @@
     }
 
     // =========================================================================
-    // 5. SIMPLE, RELIABLE PHOTO DECODING & SCALING (NO getImageData CALLS)
+    // 6. 48MP-SAFE PHOTO DECODER (ObjectURL-First -> FileReader -> ImageBitmap)
     // =========================================================================
     function showImmediateScanningState(previewUrl) {
-      document.getElementById('scanningPreviewImg').src = previewUrl || '';
-      document.getElementById('scanningHeading').textContent = 'Opening your picture...';
-      document.getElementById('scanningSubtext').textContent = 'Getting your discovery ready!';
+      if (previewUrl) {
+        document.getElementById('scanningPreviewImg').src = previewUrl;
+      } else {
+        document.getElementById('scanningPreviewImg').removeAttribute('src');
+      }
+      document.getElementById('scanningHeading').textContent = 'Photo captured! Opening scanner...';
+      document.getElementById('scanningSubtext').textContent = 'Looking closely at all the clues!';
 
       const step1 = document.getElementById('scanStep1');
       const step2 = document.getElementById('scanStep2');
@@ -1520,7 +1705,6 @@
             const scaledScan = drawImageToCreamCanvas(img, w, h, 1024, 0.85);
             const scaledAlbum = drawImageToCreamCanvas(img, w, h, 560, 0.82);
 
-            // Never call ctx.getImageData(); verify scaled output length > 3500 chars, else fall back to rawDataUrl
             const scanUrl = (scaledScan && scaledScan.length > 3500) ? scaledScan : rawDataUrl;
             const albumPhotoUrl = (scaledAlbum && scaledAlbum.length > 3500) ? scaledAlbum : rawDataUrl;
 
@@ -1535,57 +1719,88 @@
     }
 
     async function decodeAndScaleSelectedFile(file) {
-      // Primary: FileReader.readAsDataURL(file)
+      // Stage 1: Memory-safe URL.createObjectURL(file) first (ideal for 48MP iPhone camera captures)
+      try {
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          document.getElementById('scanningPreviewImg').src = objectUrl;
+          const result = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const w = img.naturalWidth || img.width;
+                const h = img.naturalHeight || img.height;
+                const scanUrl = drawImageToCreamCanvas(img, w, h, 1024, 0.85);
+                const albumPhotoUrl = drawImageToCreamCanvas(img, w, h, 560, 0.82);
+                if (scanUrl && scanUrl.length > 3500) {
+                  resolve({
+                    scanUrl,
+                    albumPhotoUrl: (albumPhotoUrl && albumPhotoUrl.length > 3500) ? albumPhotoUrl : scanUrl
+                  });
+                } else {
+                  reject(new Error('ObjectURL canvas export smaller than 3500 bytes'));
+                }
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.onerror = () => reject(new Error('ObjectURL image load failed'));
+            img.src = objectUrl;
+          });
+          return result;
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      } catch (objErr) {
+        console.warn('Stage 1 ObjectURL decode fallback to FileReader:', objErr);
+      }
+
+      // Stage 2: FileReader.readAsDataURL(file) with raw data URL fallback
       try {
         const rawDataUrl = await readFileAsDataUrl(file);
         document.getElementById('scanningPreviewImg').src = rawDataUrl;
         return await scaleDataUrlWithFallback(rawDataUrl);
       } catch (readerErr) {
-        console.warn('FileReader fallback to URL.createObjectURL:', readerErr);
+        console.warn('Stage 2 FileReader decode fallback to createImageBitmap:', readerErr);
       }
 
-      // Fallback: URL.createObjectURL(file)
-      const objectUrl = URL.createObjectURL(file);
-      try {
-        document.getElementById('scanningPreviewImg').src = objectUrl;
-        return await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const w = img.naturalWidth || img.width;
-              const h = img.naturalHeight || img.height;
-              const scanUrl = drawImageToCreamCanvas(img, w, h, 1024, 0.85);
-              const albumPhotoUrl = drawImageToCreamCanvas(img, w, h, 560, 0.82);
-              if (scanUrl && scanUrl.length > 3500) {
-                resolve({ scanUrl, albumPhotoUrl: (albumPhotoUrl && albumPhotoUrl.length > 3500) ? albumPhotoUrl : scanUrl });
-              } else {
-                reject(new Error('ObjectURL canvas export too small'));
-              }
-            } catch (err) {
-              reject(err);
-            }
-          };
-          img.onerror = () => reject(new Error('ObjectURL image load failed'));
-          img.src = objectUrl;
-        });
-      } finally {
-        URL.revokeObjectURL(objectUrl);
+      // Stage 3: createImageBitmap fallback
+      if (typeof createImageBitmap === 'function') {
+        const bitmap = await createImageBitmap(file);
+        try {
+          const scanUrl = drawImageToCreamCanvas(bitmap, bitmap.width, bitmap.height, 1024, 0.85);
+          const albumPhotoUrl = drawImageToCreamCanvas(bitmap, bitmap.width, bitmap.height, 560, 0.82);
+          if (scanUrl && scanUrl.length > 3500) {
+            return {
+              scanUrl,
+              albumPhotoUrl: (albumPhotoUrl && albumPhotoUrl.length > 3500) ? albumPhotoUrl : scanUrl
+            };
+          }
+        } finally {
+          if (bitmap.close) bitmap.close();
+        }
       }
+
+      throw new Error('All image decode stages failed');
     }
 
-    async function handleSelectedFile(file) {
+    async function handleSelectedFile(file, alreadyShowingScanner = false) {
       if (!file) return;
       if (isProcessingPhoto) return;
       isProcessingPhoto = true;
 
       try {
-        // Immediately switch to the Scanning View for instant visual feedback
-        showImmediateScanningState('');
+        if (!alreadyShowingScanner) {
+          showCaptureStatusBanner('Photo captured! Opening scanner...');
+          showImmediateScanningState('');
+        }
 
         const { scanUrl, albumPhotoUrl } = await decodeAndScaleSelectedFile(file);
+        hideCaptureStatusBanner();
         await runDiscoveryPipeline(scanUrl, albumPhotoUrl);
       } catch (err) {
         console.error('Photo decode error:', err);
+        hideCaptureStatusBanner();
         showToast('Could not open that photo. Please try another picture or use Paste Photo!');
         switchView('homeView');
       } finally {
@@ -1594,11 +1809,26 @@
     }
 
     // =========================================================================
-    // 6. BUILT-IN SAMPLE PICTURES
+    // 7. 4 BUILT-IN OFFLINE SAMPLE DISCOVERY CARDS
     // =========================================================================
     const SAMPLE_CARDS = {
       trex: {
-        isSample: true,
+        name: 'Tyrannosaurus Rex',
+        category: 'Dinosaur',
+        emoji: '🦖',
+        kidSummary: 'Tyrannosaurus Rex was one of the biggest meat-eating dinosaurs to ever walk the Earth! Its name means "Tyrant Lizard King," and it had massive jaws filled with banana-sized teeth.',
+        dietOrType: 'Meat-eater (Carnivore)',
+        habitat: 'Prehistoric forests & river valleys of North America',
+        funFacts: [
+          { emoji: '🦷', text: 'A T-Rex had up to 60 sharp teeth, and some were as long as a banana!' },
+          { emoji: '👃', text: 'It had a super-powered nose and could smell food from miles away.' },
+          { emoji: '🚌', text: 'An adult T-Rex grew about 40 feet long—almost as long as a school bus!' }
+        ],
+        visualArchetype: 'theropod',
+        primaryColor: '#15803D',
+        secondaryColor: '#F59E0B',
+        accentColor: '#FEF08A',
+        habitatTheme: 'prehistoric',
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
           <rect width="600" height="450" fill="#FEF3C7"/>
           <rect x="60" y="365" width="480" height="36" rx="12" fill="#B45309"/>
@@ -1608,8 +1838,23 @@
         </svg>`
       },
       butterfly: {
-        isSample: true,
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+        name: 'Monarch Butterfly',
+        category: 'Animal',
+        emoji: '🦋',
+        kidSummary: 'Monarch Butterflies are bright orange-and-black travelers famous for flying thousands of miles every year! Their bold wing colors warn hungry birds that they taste bitter.',
+        dietOrType: 'Flower nectar (Herbivore)',
+        habitat: 'Sunny meadows, gardens & milkweed fields',
+        funFacts: [
+          { emoji: '🧭', text: 'Monarchs migrate up to 3,000 miles every autumn to spend winter in warm forests!' },
+          { emoji: '👣', text: 'Butterflies taste sweet flowers using special sensors on their feet.' },
+          { emoji: '🌱', text: 'Monarch caterpillars only eat milkweed plants before turning into a chrysalis.' }
+        ],
+        visualArchetype: 'butterfly',
+        primaryColor: '#F97316',
+        secondaryColor: '#1E293B',
+        accentColor: '#FEF08A',
+        habitatTheme: 'meadow',
+        svg: `<svg xmlns="http://www.w3.org/200/svg" viewBox="0 0 600 450" width="600" height="450">
           <rect width="600" height="450" fill="#E0F2FE"/>
           <circle cx="300" cy="360" r="85" fill="#22C55E"/>
           <path d="M290,195 Q155,75 125,185 Q110,260 285,230 Z" fill="#F97316" stroke="#1E293B" stroke-width="14"/>
@@ -1621,7 +1866,22 @@
         </svg>`
       },
       flytrap: {
-        isSample: true,
+        name: 'Venus Flytrap',
+        category: 'Plant',
+        emoji: '🪴',
+        kidSummary: 'The Venus Flytrap is an amazing bug-catching plant with hinged leaves that snap shut like tiny jaws! It catches insects to get extra nutrients that are missing from swampy soil.',
+        dietOrType: 'Sunlight + tiny bugs & spiders',
+        habitat: 'Sunny coastal bogs & wetlands',
+        funFacts: [
+          { emoji: '⚡', text: 'Its trap snaps shut in less than a second when a bug touches two trigger hairs!' },
+          { emoji: '🔢', text: 'The plant actually counts touches so falling raindrops do not fool it.' },
+          { emoji: '☀️', text: 'Just like other green plants, it still makes energy from sunshine and water.' }
+        ],
+        visualArchetype: 'carnivorous-plant',
+        primaryColor: '#16A34A',
+        secondaryColor: '#EF4444',
+        accentColor: '#FEF08A',
+        habitatTheme: 'rainforest',
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
           <rect width="600" height="450" fill="#DCFCE7"/>
           <polygon points="210,315 390,315 365,420 235,420" fill="#D97706"/>
@@ -1633,39 +1893,72 @@
           <ellipse cx="412" cy="172" rx="52" ry="34" fill="#16A34A" transform="rotate(25 412 172)"/>
         </svg>`
       },
-      triceratops: {
-        isSample: true,
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
-          <rect width="600" height="450" fill="#FFEDD5"/>
-          <rect y="350" width="600" height="100" fill="#4ADE80"/>
-          <ellipse cx="245" cy="260" rx="125" ry="74" fill="#EA580C"/>
-          <rect x="165" y="305" width="36" height="68" rx="14" fill="#C2410C"/>
-          <rect x="298" y="305" width="36" height="68" rx="14" fill="#C2410C"/>
-          <path d="M128,252 L55,282 L134,290 Z" fill="#EA580C"/>
-          <ellipse cx="380" cy="210" rx="52" ry="68" fill="#F59E0B" transform="rotate(-15 380 210)"/>
-          <ellipse cx="425" cy="232" rx="58" ry="44" fill="#EA580C"/>
-          <polygon points="440,202 530,165 462,224" fill="#FFFBEB"/>
-          <polygon points="478,232 538,228 478,250" fill="#FFFBEB"/>
-          <circle cx="430" cy="220" r="11" fill="#1E293B"/>
+      geode: {
+        name: 'Amethyst Geode',
+        category: 'Space & Rocks',
+        emoji: '💎',
+        kidSummary: 'An Amethyst Geode looks like an ordinary bumpy rock on the outside, but cracking it open reveals a sparkling cave of purple quartz crystals! These crystals grew slowly inside ancient lava bubbles over millions of years.',
+        dietOrType: 'Sparkling purple quartz mineral',
+        habitat: 'Underground volcanic rock cavities',
+        funFacts: [
+          { emoji: '🌋', text: 'Geodes start as gas bubbles trapped inside cooling lava millions of years ago!' },
+          { emoji: '💜', text: 'Tiny traces of iron inside quartz give amethyst its bright royal-purple color.' },
+          { emoji: '🔮', text: 'The word "geode" comes from a Greek word meaning "earthlike" because of its round shape.' }
+        ],
+        visualArchetype: 'crystal-or-object',
+        primaryColor: '#9333EA',
+        secondaryColor: '#C084FC',
+        accentColor: '#FEF08A',
+        habitatTheme: 'space',
+        svg: `<svg xmlns="http://www.w3.org/200/svg" viewBox="0 0 600 450" width="600" height="450">
+          <rect width="600" height="450" fill="#F3E8FF"/>
+          <ellipse cx="300" cy="240" rx="195" ry="150" fill="#57534E"/>
+          <ellipse cx="300" cy="240" rx="162" ry="120" fill="#E9D5FF"/>
+          <polygon points="210,248 240,158 278,248" fill="#9333EA"/>
+          <polygon points="270,262 308,135 345,262" fill="#7E22CE"/>
+          <polygon points="330,255 368,165 398,255" fill="#A855F7"/>
+          <polygon points="240,308 278,210 315,308" fill="#6B21A8"/>
+          <polygon points="300,315 338,218 375,315" fill="#9333EA"/>
+          <polygon points="172,90 184,116 210,128 184,140 172,166 160,140 134,128 160,116" fill="#FACC15"/>
         </svg>`
       }
     };
 
-    function launchSampleDiscovery(sampleKey) {
+    async function launchSampleDiscovery(sampleKey) {
       const sample = SAMPLE_CARDS[sampleKey];
       if (!sample) return;
 
-      const img = new Image();
       const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sample.svg);
-      img.onload = async () => {
-        const pngDataUrl = drawImageToCreamCanvas(img, 600, 450, 800, 0.88);
-        await runDiscoveryPipeline(pngDataUrl, null);
+      const illustrationUrl = buildStorybookVectorIllustration(sample);
+
+      const discovery = {
+        id: 'disc_' + Date.now(),
+        savedAt: Date.now(),
+        dateLabel: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        photo: svgUrl,
+        illustration: illustrationUrl,
+        name: sample.name,
+        category: sample.category,
+        emoji: sample.emoji,
+        kidSummary: sample.kidSummary,
+        dietOrType: sample.dietOrType,
+        habitat: sample.habitat,
+        funFacts: sample.funFacts,
+        visualArchetype: sample.visualArchetype,
+        primaryColor: sample.primaryColor,
+        secondaryColor: sample.secondaryColor,
+        accentColor: sample.accentColor,
+        habitatTheme: sample.habitatTheme
       };
-      img.src = svgUrl;
+
+      activeDiscovery = discovery;
+      renderResultCard(discovery, false);
+      switchView('resultView');
+      await saveDiscoveryToAlbum(discovery);
     }
 
     // =========================================================================
-    // 7. GEMINI API PIPELINE (IDENTIFICATION + LIVING-HABITAT ILLUSTRATION)
+    // 8. GEMINI API PIPELINE (IDENTIFICATION + LIVING-HABITAT ILLUSTRATION)
     // =========================================================================
     async function fetchGeminiWithRetry(url, payload, maxRetries = 3) {
       let delay = 1000;
@@ -1700,12 +1993,13 @@
     }
 
     async function identifyPhotoWithGemini(base64Data, mimeType) {
-      const apiKey = getActiveGeminiApiKey();
-      if (!apiKey && !isRunningInsideGeminiCanvas()) {
+      const resolvedKey = getResolvedGeminiApiKey();
+      if (!resolvedKey && !isRunningInsideGeminiCanvas()) {
         const missingErr = new Error('API_KEY_MISSING');
         missingErr.code = 'API_KEY_MISSING';
         throw missingErr;
       }
+
       const prompt = `You are a super friendly, enthusiastic museum and nature explorer guide for kids aged 7 to 10 (2nd to 4th grade reading level).
 Look closely at this picture and identify the main subject (for example: a dinosaur skeleton or fossil, a living animal, bug, bird, flower, tree, crystal/rock, or an interesting everyday object if nothing natural is shown).
 Return kid-friendly, exciting facts and accurate visual metadata so our storybook artist can paint a brand-new living-habitat illustration of this subject.`;
@@ -1733,10 +2027,9 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
               name: { type: "STRING", description: "Common name of the subject, e.g., Tyrannosaurus Rex or Monarch Butterfly" },
               category: { type: "STRING", description: "One of: Dinosaur, Animal, Plant, Fossil, Space & Rocks, Cool Object" },
               emoji: { type: "STRING", description: "Single best matching emoji" },
-              summary: { type: "STRING", description: "Enthusiastic 2-sentence explanation at a 2nd-to-4th grade reading level." },
-              sizeFact: { type: "STRING", description: "Kid-friendly size comparison, e.g., '40 feet long (as big as a school bus!)'" },
-              foodFact: { type: "STRING", description: "What it eats or uses for energy, e.g., 'Meat-eater' or 'Sunlight & tiny bugs'" },
-              habitatFact: { type: "STRING", description: "Where it lives or lived, e.g., 'Prehistoric forests'" },
+              kidSummary: { type: "STRING", description: "Enthusiastic 2-sentence explanation at a 2nd-to-4th grade reading level." },
+              dietOrType: { type: "STRING", description: "What it eats or what type of mineral/object it is, e.g., 'Meat-eater' or 'Sparkling quartz crystal'" },
+              habitat: { type: "STRING", description: "Where it lives or is found, e.g., 'Prehistoric forests'" },
               funFacts: {
                 type: "ARRAY",
                 description: "Exactly 3 awesome, easy-to-read fun facts for kids.",
@@ -1766,8 +2059,8 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
               }
             },
             required: [
-              "name", "category", "emoji", "summary",
-              "sizeFact", "foodFact", "habitatFact", "funFacts",
+              "name", "category", "emoji", "kidSummary",
+              "dietOrType", "habitat", "funFacts",
               "illustrationPrompt", "visualArchetype",
               "primaryColor", "secondaryColor", "accentColor", "habitatTheme"
             ]
@@ -1775,32 +2068,21 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
         }
       };
 
-      const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
-      let lastErr = null;
-      for (const modelName of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-          const result = await fetchGeminiWithRetry(url, payload, 2);
-          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) {
-            return JSON.parse(text);
-          }
-        } catch (err) {
-          lastErr = err;
-          console.warn(`Model ${modelName} fallback:`, err.message);
-        }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${resolvedKey}`;
+      const result = await fetchGeminiWithRetry(url, payload, 2);
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) {
+        return JSON.parse(text);
       }
-      throw lastErr || new Error('Gemini identification failed');
+      throw new Error('Gemini identification returned empty response');
     }
 
-    // 3-Stage Living-Habitat Storybook Illustrator (Never returns the uploaded photo!)
     async function generateLivingHabitatIllustration(info) {
-      const apiKey = getActiveGeminiApiKey();
+      const resolvedKey = getResolvedGeminiApiKey();
       const artPrompt = `Vibrant children's wildlife and dinosaur storybook watercolor and gouache illustration, warm sunlight, lush natural habitat background, friendly and scientifically accurate, rich colors, NO text, NO words, NO labels, NO borders: ${info.illustrationPrompt || info.name}`;
 
-      // Stage 1: Gemini 2.5 Flash Image
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${resolvedKey}`;
         const payload = {
           contents: [{ parts: [{ text: artPrompt }] }],
           generationConfig: { responseModalities: ["IMAGE"] }
@@ -1812,33 +2094,9 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
           return `data:${mime};base64,${imgPart.inlineData.data}`;
         }
       } catch (e) {
-        console.info('Stage 1 image model skipped, trying Stage 2:', e.message);
+        console.info('Using built-in Storybook Vector Illustrator fallback:', e.message);
       }
 
-      // Stage 2: Imagen 3.0
-      try {
-        const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
-        const imagenPayload = {
-          instances: [{ prompt: artPrompt }],
-          parameters: { sampleCount: 1, aspectRatio: "4:3" }
-        };
-        const res = await fetch(imagenUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(imagenPayload)
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-          if (b64) {
-            return `data:image/png;base64,${b64}`;
-          }
-        }
-      } catch (e) {
-        console.info('Stage 2 Imagen skipped, using Stage 3 Storybook Vector Illustrator:', e.message);
-      }
-
-      // Stage 3: Rich 800x600 iOS WebKit-Safe Storybook Vector Illustrator (18 archetypes, 6 habitats, NO <filter> tags)
       return buildStorybookVectorIllustration(info);
     }
 
@@ -2165,7 +2423,6 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
           </g>
         `;
       } else {
-        // Mammal / Friendly Creature Default
         subjectArt = `
           <g transform="translate(400, 325)">
             <ellipse cx="0" cy="148" rx="145" ry="22" fill="#0F172A" opacity="0.18"/>
@@ -2192,15 +2449,15 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
     }
 
     // =========================================================================
-    // 8. FULL DISCOVERY PIPELINE & RESULT RENDERING
+    // 9. FULL DISCOVERY PIPELINE & RESULT RENDERING
     // =========================================================================
     async function runDiscoveryPipeline(scanImageUrl, albumPhotoUrl) {
-      // If running standalone outside Gemini Canvas without a saved API key yet, open Parent Setup cleanly
-      if (!isRunningInsideGeminiCanvas() && !getActiveGeminiApiKey()) {
-        pendingScanPair = { scanImageUrl, albumPhotoUrl };
+      // If running standalone on GitHub Pages without an API key saved yet, prompt parent setup and queue scan
+      if (!isRunningInsideGeminiCanvas() && !getResolvedGeminiApiKey()) {
+        pendingScanDataUrl = scanImageUrl;
+        pendingAlbumPhotoUrl = albumPhotoUrl;
         switchView('homeView');
-        openApiKeyModal();
-        showToast('🔑 Connect your free Gemini API key once to scan photos!');
+        openApiKeyModal('One-time parent setup: paste your free Google AI key below to scan your photo!');
         return;
       }
 
@@ -2232,7 +2489,7 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
           id: 'disc_' + Date.now(),
           savedAt: Date.now(),
           dateLabel: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          photo: albumPhotoUrl || null,
+          photo: albumPhotoUrl || scanImageUrl,
           illustration: null,
           ...info
         };
@@ -2241,7 +2498,6 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
         renderResultCard(discovery, true);
         switchView('resultView');
 
-        // Generate living-habitat Storybook Illustration (never copies the uploaded photo)
         const illustrationUrl = await generateLivingHabitatIllustration(info);
         discovery.illustration = illustrationUrl;
         activeDiscovery = discovery;
@@ -2254,15 +2510,15 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
       } catch (err) {
         console.error('Discovery scan failed:', err);
         if (err && (err.code === 'API_KEY_MISSING' || err.statusCode === 400 || err.statusCode === 403)) {
-          pendingScanPair = { scanImageUrl, albumPhotoUrl };
+          pendingScanDataUrl = scanImageUrl;
+          pendingAlbumPhotoUrl = albumPhotoUrl;
           switchView('homeView');
-          openApiKeyModal();
-          showToast('🔑 Please check or paste a valid Gemini API key to scan!');
+          openApiKeyModal('One-time parent setup: paste your free Google AI key below to scan your photo!');
         } else if (err && err.statusCode === 429) {
           showToast('⏳ The AI explorer is taking a quick breather—try again in a few seconds!');
           switchView('homeView');
         } else if (!navigator.onLine) {
-          showToast('📡 You appear to be offline—connect to Wi-Fi or cellular data to scan!');
+          showToast('📡 You appear to be offline—try one of the 4 offline sample cards below!');
           switchView('homeView');
         } else {
           showToast('Oops! We had trouble scanning that picture. Please try again!');
@@ -2274,10 +2530,9 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
     function renderResultCard(item, isPaintingIllustration = false) {
       document.getElementById('resultCategoryPill').textContent = `${item.emoji || '🔍'} ${item.category || 'Discovery'}`;
       document.getElementById('resultName').textContent = item.name || 'Amazing Discovery';
-      document.getElementById('resultSummary').textContent = item.summary || '';
-      document.getElementById('resultSize').textContent = item.sizeFact || 'Medium';
-      document.getElementById('resultDiet').textContent = item.foodFact || 'Nature';
-      document.getElementById('resultHabitat').textContent = item.habitatFact || 'Earth';
+      document.getElementById('resultSummary').textContent = item.kidSummary || item.summary || '';
+      document.getElementById('resultDiet').textContent = item.dietOrType || item.foodFact || 'Nature';
+      document.getElementById('resultHabitat').textContent = item.habitat || item.habitatFact || 'Earth';
 
       const factsContainer = document.getElementById('resultFunFactsList');
       factsContainer.innerHTML = '';
@@ -2344,7 +2599,7 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
     }
 
     // =========================================================================
-    // 9. READ OUT LOUD (WEB SPEECH SYNTHESIS)
+    // 10. READ OUT LOUD (WEB SPEECH SYNTHESIS)
     // =========================================================================
     function toggleReadOutLoud() {
       if (!('speechSynthesis' in window)) {
@@ -2357,10 +2612,11 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
       }
       if (!activeDiscovery) return;
 
+      const summaryText = activeDiscovery.kidSummary || activeDiscovery.summary || '';
       const factsSpeech = (activeDiscovery.funFacts || [])
         .map((f, i) => `Fun fact ${i + 1}: ${f.text}`)
         .join(' ');
-      const script = `${activeDiscovery.name}! ${activeDiscovery.summary} Here are 3 awesome fun facts! ${factsSpeech}`;
+      const script = `${activeDiscovery.name}! ${summaryText} Here are 3 awesome fun facts! ${factsSpeech}`;
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(script);
@@ -2402,11 +2658,11 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
     }
 
     // =========================================================================
-    // 10. PERSISTENT MY ALBUM, BACKUP & VIEW NAVIGATION
+    // 11. PERSISTENT MY ALBUM, BACKUP & VIEW NAVIGATION
     // =========================================================================
     function normalizeAlbumItem(item) {
       if (!item.name && item.title) item.name = item.title;
-      // Migrate legacy userPhoto / photoUrl fields cleanly into item.photo
+      if (!item.kidSummary && item.summary) item.kidSummary = item.summary;
       if (!item.photo && (item.userPhoto || item.photoUrl)) {
         item.photo = item.userPhoto || item.photoUrl;
       }
@@ -2436,6 +2692,7 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
       const savedRecord = {
         ...item,
         name: item.name || 'Discovery',
+        kidSummary: item.kidSummary || item.summary || '',
         savedAt: item.savedAt || Date.now(),
         photo: item.photo || null,
         illustration: validIllus
@@ -2484,10 +2741,11 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
 
         const isConfirming = confirmDeleteId === item.id;
         const displayTitle = item.name || 'Discovery';
+        const displaySummary = item.kidSummary || item.summary || '';
         const validIllus = item.illustration;
         const hasRealPhoto = Boolean(item.photo && item.photo !== validIllus);
 
-        // Display original photo (card.photo) by default when available; fallback to illustration for sample cards
+        // Displays each card's original photo by default with a My Photo / Storybook Art flip pill
         const currentMode = albumCardViewModes[item.id] || (hasRealPhoto ? 'photo' : 'illustration');
         const activeImgSrc = (currentMode === 'photo' && hasRealPhoto) ? item.photo : validIllus;
 
@@ -2505,7 +2763,7 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
               </div>
               <div class="p-4">
                 <h3 class="font-display font-bold text-xl text-ink line-clamp-1">${escapeHtml(displayTitle)}</h3>
-                <p class="text-slate-600 text-sm font-semibold line-clamp-2 mt-1">${escapeHtml(item.summary || '')}</p>
+                <p class="text-slate-600 text-sm font-semibold line-clamp-2 mt-1">${escapeHtml(displaySummary)}</p>
               </div>
             </div>
             ${
