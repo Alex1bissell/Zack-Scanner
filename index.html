@@ -131,11 +131,12 @@
         <div class="min-w-0">
           <h1 class="text-xl sm:text-3xl font-bold tracking-wide leading-none text-white whitespace-nowrap">WonderSnap</h1>
           <p class="text-[10px] sm:text-xs text-teal-100 font-bold tracking-wider uppercase mt-0.5 whitespace-nowrap">Dino &amp; Nature Explorer</p>
-        </div>
-      </button>
-
-      <!-- Header Right Actions: Save to Phone + My Album -->
+      <!-- Header Right Actions: Standalone Key + Save to Phone + My Album -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="openApiKeyModalBtn" aria-label="Parent AI Setup" title="Parent AI Setup" class="hidden btn-chunky flex items-center gap-1 bg-teal-800/90 hover:bg-teal-700 text-amber-200 font-display font-bold px-2.5 py-2 sm:py-2.5 rounded-2xl border-2 border-amber-300/50 border-b-4 border-jungle-dark shadow-sm text-xs sm:text-sm whitespace-nowrap shrink-0">
+          <span class="text-base sm:text-lg">🔑</span>
+        </button>
+
         <button type="button" id="openSaveModalBtn" aria-label="Save to Phone" class="btn-chunky flex items-center gap-1.5 bg-teal-800/90 hover:bg-teal-700 text-white font-display font-bold px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-2xl border-2 border-teal-400/40 border-b-4 border-jungle-dark shadow-sm text-xs sm:text-sm whitespace-nowrap shrink-0">
           <span class="text-base sm:text-lg">📱</span>
           <span class="hidden sm:inline whitespace-nowrap">Save to Phone</span>
@@ -673,11 +674,71 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PARENT SETUP — STANDALONE GEMINI API KEY & ONE-TAP LINK      -->
+  <!-- ===================================================================== -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-sunny rounded-3xl max-w-md w-full border-4 border-gold shadow-2xl overflow-hidden my-auto animate-slide-pop">
+      <div class="bg-jungle text-white px-5 py-4 flex items-center justify-between gap-2 border-b-4 border-jungle-dark">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🔑</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold leading-tight">Parent Setup: Free AI Scanner</h2>
+            <p class="text-xs text-teal-100 font-bold">One-time setup for standalone hosting</p>
+          </div>
+        </div>
+        <button type="button" id="closeApiKeyModalBtn" class="btn-chunky w-9 h-9 rounded-xl bg-jungle-dark hover:bg-teal-900 text-white font-bold text-xl flex items-center justify-center">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-slate-700 font-semibold">
+        <p class="leading-relaxed">
+          Because WonderSnap is now running on its own standalone website, paste a free <strong>Google AI Studio API key</strong> once below so it can identify Zack's photos:
+        </p>
+
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-sand space-y-1.5 text-xs">
+          <div class="font-display font-bold text-sm text-ink">How to get a free key (30 seconds):</div>
+          <p>1. Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-jungle underline font-extrabold">aistudio.google.com/apikey</a> and sign in.</p>
+          <p>2. Tap <strong>Create API key</strong> and copy the key starting with <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-ink">AIza...</code></p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="geminiApiKeyInput" class="block font-display font-bold text-ink text-sm">Paste Gemini API Key:</label>
+          <input
+            id="geminiApiKeyInput"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="AIzaSy..."
+            class="w-full px-4 py-3 rounded-2xl border-2 border-sand focus:border-jungle focus:outline-none bg-white font-mono text-sm text-ink"
+          />
+          <p id="apiKeyStatusText" class="text-xs font-bold text-slate-500">Saved locally on this device only.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="saveApiKeyBtn" class="btn-chunky bg-jungle hover:bg-teal-700 text-white font-display font-bold py-3 px-4 rounded-2xl border-b-4 border-jungle-dark text-sm sm:text-base shadow-sm">
+            ✅ Save &amp; Start Scanning
+          </button>
+          <button type="button" id="copyMagicLinkBtn" class="btn-chunky bg-gold hover:bg-amber-400 text-ink font-display font-bold py-3 px-4 rounded-2xl border-b-4 border-gold-dark text-sm sm:text-base shadow-sm">
+            🔗 Copy One-Tap Link
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-500 font-bold leading-snug bg-amber-50/90 p-3 rounded-xl border border-amber-200">
+          ✨ <strong>Magic Setup Tip:</strong> Tap <strong>Copy One-Tap Link</strong> after saving your key and text that link to Zack's iPhone/iPad—opening it saves the key silently and hides it from the web address!
+        </p>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. STATE, 3-TIER PERSISTENT STORAGE (WonderStorage) & INITIALIZATION
     // =========================================================================
     const ALBUM_STORAGE_KEY = 'wondersnap_album_v5';
+    const API_KEY_STORAGE_KEY = 'wondersnap_gemini_api_key';
+    const CANVAS_RUNTIME_KEY = ""; // Automatically populated when running inside Gemini Canvas
     const LEGACY_ALBUM_KEYS = ['wondersnap_album_v4', 'wondersnap_album_v3', 'wondersnap_album_v2', 'wondersnap_album_v1'];
     const WINDOW_NAME_PREFIX = 'WONDERSNAP_ALBUM_BACKUP::';
 
@@ -691,67 +752,7 @@
     let liveFacingMode = 'environment';
     let isProcessingPhoto = false;
     let albumCardViewModes = {}; // Tracks per-card 'photo' | 'illustration' toggle in My Album
-
-    // -------------------------------------------------------------------------
-    // WonderStorage: 3-Tier Persistence (IndexedDB + localStorage + window.name)
-    // -------------------------------------------------------------------------
-    const WonderStorage = {
-      dbName: 'WonderSnapAlbumDB',
-      storeName: 'discoveries',
-      dbVersion: 1,
-      activeBackend: 'localStorage',
-
-      async requestPersistentStorage() {
-        try {
-          if (navigator.storage && navigator.storage.persist) {
-            await navigator.storage.persist();
-          }
-        } catch (e) {
-          // Safe ignore on browsers without StorageManager.persist
-        }
-      },
-
-      openDb() {
-        return new Promise((resolve, reject) => {
-          if (!('indexedDB' in window)) {
-            reject(new Error('IndexedDB unsupported'));
-            return;
-          }
-          const req = indexedDB.open(this.dbName, this.dbVersion);
-          req.onupgradeneeded = (event) => {
-            const db = event.target.result;
-            if (!db.objectStoreNames.contains(this.storeName)) {
-              db.createObjectStore(this.storeName, { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
-        });
-      },
-
-      async readFromIndexedDb() {
-        const db = await this.openDb();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readonly');
-          const store = tx.objectStore(this.storeName);
-          const req = store.getAll();
-          req.onsuccess = () => {
-            const list = Array.isArray(req.result) ? req.result : [];
-            list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-            resolve(list);
-          };
-          req.onerror = () => reject(req.error);
-        });
-      },
-
-      async writeToIndexedDb(items) {
-        const db = await this.openDb();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readwrite');
-          const store = tx.objectStore(this.storeName);
-          store.clear();
-          items.forEach((item, idx) => {
-            store.put({
+    let pendingScanPair = null; // Stores { scanImageUrl, albumPhotoUrl } if parent setup is needed first
               ...item,
               savedAt: item.savedAt || (Date.now() - idx)
             });
@@ -897,6 +898,8 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      ingestMagicSetupKeyFromUrl();
+      initStandaloneKeyUi();
       detectRestrictedIframeEnvironment();
       initPwaAssets();
       bindUiEventListeners();
@@ -905,15 +908,159 @@
       loadAlbumFromStorage();
     });
 
-    function detectRestrictedIframeEnvironment() {
+    function isRunningInsideGeminiCanvas() {
+      if (CANVAS_RUNTIME_KEY && CANVAS_RUNTIME_KEY.trim().length > 0) return true;
       try {
-        if (window.self !== window.top) {
-          const banner = document.getElementById('iframeWarningBanner');
-          if (banner) banner.classList.remove('hidden');
+        const host = window.location.hostname || '';
+        const ancestorOrigins = window.location.ancestorOrigins ? Array.from(window.location.ancestorOrigins).join(' ') : '';
+        if (host.includes('googleusercontent.com') || host.includes('gemini.google.com') || ancestorOrigins.includes('gemini.google.com')) {
+          return true;
         }
       } catch (e) {
-        const banner = document.getElementById('iframeWarningBanner');
-        if (banner) banner.classList.remove('hidden');
+        // Cross-origin frame check
+      }
+      return false;
+    }
+
+    function getActiveGeminiApiKey() {
+      if (CANVAS_RUNTIME_KEY && CANVAS_RUNTIME_KEY.trim().length > 0) {
+        return CANVAS_RUNTIME_KEY.trim();
+      }
+      try {
+        const saved = localStorage.getItem(API_KEY_STORAGE_KEY);
+        if (saved && saved.trim().length > 0) {
+          return saved.trim();
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return '';
+    }
+
+    function ingestMagicSetupKeyFromUrl() {
+      try {
+        let extractedKey = '';
+        if (window.location.hash && window.location.hash.includes('key=')) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          extractedKey = (hashParams.get('key') || '').trim();
+        }
+        if (!extractedKey && window.location.search && window.location.search.includes('key=')) {
+          const searchParams = new URLSearchParams(window.location.search);
+          extractedKey = (searchParams.get('key') || '').trim();
+        }
+
+        if (extractedKey && extractedKey.length >= 20) {
+          localStorage.setItem(API_KEY_STORAGE_KEY, extractedKey);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+          setTimeout(() => {
+            showToast('✨ AI Scanner unlocked and saved to this device!');
+          }, 350);
+        }
+      } catch (e) {
+        console.warn('Magic setup key check skipped:', e);
+      }
+    }
+
+    function initStandaloneKeyUi() {
+      const keyBtn = document.getElementById('openApiKeyModalBtn');
+      if (!keyBtn) return;
+      if (!isRunningInsideGeminiCanvas()) {
+        keyBtn.classList.remove('hidden');
+        updateApiKeyBadgeState();
+      }
+    }
+
+    function updateApiKeyBadgeState() {
+      const keyBtn = document.getElementById('openApiKeyModalBtn');
+      const statusText = document.getElementById('apiKeyStatusText');
+      const hasKey = Boolean(getActiveGeminiApiKey());
+      if (keyBtn) {
+        keyBtn.title = hasKey ? 'Parent AI Setup (Connected)' : 'Parent AI Setup (Tap to connect key)';
+      }
+      if (statusText) {
+        statusText.textContent = hasKey
+          ? '✅ Connected! Ready to scan photos on this device.'
+          : '⚠️ Not connected yet — paste your free key above.';
+        statusText.className = hasKey ? 'text-xs font-bold text-jungle' : 'text-xs font-bold text-amber-800';
+      }
+    }
+
+    function openApiKeyModal() {
+      const input = document.getElementById('geminiApiKeyInput');
+      if (input) {
+        input.value = getActiveGeminiApiKey();
+      }
+      updateApiKeyBadgeState();
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    async function handleSaveApiKey() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const rawVal = (input ? input.value : '').trim();
+      if (!rawVal || rawVal.length < 20) {
+        showToast('Please paste a valid Gemini API key (starting with AIza...)');
+        return;
+      }
+      try {
+        localStorage.setItem(API_KEY_STORAGE_KEY, rawVal);
+      } catch (e) {
+        showToast('Could not save key to browser storage.');
+        return;
+      }
+      updateApiKeyBadgeState();
+      closeApiKeyModal();
+      showToast('✅ AI Scanner connected!');
+
+      if (pendingScanPair) {
+        const queued = pendingScanPair;
+        pendingScanPair = null;
+        await runDiscoveryPipeline(queued.scanImageUrl, queued.albumPhotoUrl);
+      }
+    }
+
+    function copyMagicSetupLink() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const keyToShare = ((input ? input.value : '') || getActiveGeminiApiKey()).trim();
+      if (!keyToShare || keyToShare.length < 20) {
+        showToast('Enter and save your Gemini API key first!');
+        return;
+      }
+      try {
+        localStorage.setItem(API_KEY_STORAGE_KEY, keyToShare);
+        updateApiKeyBadgeState();
+      } catch (e) {
+        // Ignore
+      }
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const magicUrl = `${baseUrl}#key=${encodeURIComponent(keyToShare)}`;
+
+      const tempInput = document.createElement('input');
+      tempInput.value = magicUrl;
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(tempInput);
+
+      if (copied) {
+        showToast('🔗 One-Tap Setup Link copied! Text it to Zack’s device.');
+      } else {
+        showToast('Link ready! Copy from address bar after saving.');
       }
     }
 
@@ -1043,12 +1190,14 @@
         if (e.target.id === 'pastePhotoModal') closePastePhotoModal();
       });
 
-      // Sample buttons
-      document.querySelectorAll('.sample-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sampleKey = btn.getAttribute('data-sample');
-          launchSampleDiscovery(sampleKey);
-        });
+      // Standalone Parent API Key Setup modal
+      document.getElementById('openApiKeyModalBtn').addEventListener('click', openApiKeyModal);
+      document.getElementById('closeApiKeyModalBtn').addEventListener('click', closeApiKeyModal);
+      document.getElementById('saveApiKeyBtn').addEventListener('click', handleSaveApiKey);
+      document.getElementById('copyMagicLinkBtn').addEventListener('click', copyMagicSetupLink);
+      document.getElementById('apiKeyModal').addEventListener('click', (e) => {
+        if (e.target.id === 'apiKeyModal') closeApiKeyModal();
+      });
       });
 
       // Result view controls
@@ -1531,10 +1680,16 @@
             return await response.json();
           }
           if (response.status === 429 || response.status >= 500) {
-            if (attempt === maxRetries) throw new Error(`HTTP ${response.status}`);
+            if (attempt === maxRetries) {
+              const rateErr = new Error(`HTTP_${response.status}`);
+              rateErr.statusCode = response.status;
+              throw rateErr;
+            }
           } else {
             const errBody = await response.text();
-            throw new Error(`HTTP ${response.status}: ${errBody}`);
+            const authErr = new Error(`HTTP_${response.status}: ${errBody}`);
+            authErr.statusCode = response.status;
+            throw authErr;
           }
         } catch (err) {
           if (attempt === maxRetries) throw err;
@@ -1545,7 +1700,12 @@
     }
 
     async function identifyPhotoWithGemini(base64Data, mimeType) {
-      const apiKey = "";
+      const apiKey = getActiveGeminiApiKey();
+      if (!apiKey && !isRunningInsideGeminiCanvas()) {
+        const missingErr = new Error('API_KEY_MISSING');
+        missingErr.code = 'API_KEY_MISSING';
+        throw missingErr;
+      }
       const prompt = `You are a super friendly, enthusiastic museum and nature explorer guide for kids aged 7 to 10 (2nd to 4th grade reading level).
 Look closely at this picture and identify the main subject (for example: a dinosaur skeleton or fossil, a living animal, bug, bird, flower, tree, crystal/rock, or an interesting everyday object if nothing natural is shown).
 Return kid-friendly, exciting facts and accurate visual metadata so our storybook artist can paint a brand-new living-habitat illustration of this subject.`;
@@ -1635,7 +1795,7 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
 
     // 3-Stage Living-Habitat Storybook Illustrator (Never returns the uploaded photo!)
     async function generateLivingHabitatIllustration(info) {
-      const apiKey = "";
+      const apiKey = getActiveGeminiApiKey();
       const artPrompt = `Vibrant children's wildlife and dinosaur storybook watercolor and gouache illustration, warm sunlight, lush natural habitat background, friendly and scientifically accurate, rich colors, NO text, NO words, NO labels, NO borders: ${info.illustrationPrompt || info.name}`;
 
       // Stage 1: Gemini 2.5 Flash Image
@@ -2035,6 +2195,15 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
     // 8. FULL DISCOVERY PIPELINE & RESULT RENDERING
     // =========================================================================
     async function runDiscoveryPipeline(scanImageUrl, albumPhotoUrl) {
+      // If running standalone outside Gemini Canvas without a saved API key yet, open Parent Setup cleanly
+      if (!isRunningInsideGeminiCanvas() && !getActiveGeminiApiKey()) {
+        pendingScanPair = { scanImageUrl, albumPhotoUrl };
+        switchView('homeView');
+        openApiKeyModal();
+        showToast('🔑 Connect your free Gemini API key once to scan photos!');
+        return;
+      }
+
       document.getElementById('scanningPreviewImg').src = scanImageUrl;
       document.getElementById('scanningHeading').textContent = 'Searching for clues...';
       document.getElementById('scanningSubtext').textContent = 'Looking up this discovery in the explorer guide!';
@@ -2084,8 +2253,21 @@ Return kid-friendly, exciting facts and accurate visual metadata so our storyboo
         await saveDiscoveryToAlbum(discovery);
       } catch (err) {
         console.error('Discovery scan failed:', err);
-        showToast('Oops! We had trouble scanning that picture. Please try again!');
-        switchView('homeView');
+        if (err && (err.code === 'API_KEY_MISSING' || err.statusCode === 400 || err.statusCode === 403)) {
+          pendingScanPair = { scanImageUrl, albumPhotoUrl };
+          switchView('homeView');
+          openApiKeyModal();
+          showToast('🔑 Please check or paste a valid Gemini API key to scan!');
+        } else if (err && err.statusCode === 429) {
+          showToast('⏳ The AI explorer is taking a quick breather—try again in a few seconds!');
+          switchView('homeView');
+        } else if (!navigator.onLine) {
+          showToast('📡 You appear to be offline—connect to Wi-Fi or cellular data to scan!');
+          switchView('homeView');
+        } else {
+          showToast('Oops! We had trouble scanning that picture. Please try again!');
+          switchView('homeView');
+        }
       }
     }
 
