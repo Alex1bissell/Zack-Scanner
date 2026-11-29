@@ -408,18 +408,6 @@ main{flex:1;width:100%;max-width:768px;margin:0 auto;padding:20px 16px 40px}
         </div>
       </div>
 
-      <div class="fallback-strip">
-        <span>Or use standard picker:</span>
-        <input id="fallbackFileInput" type="file" accept="image/*" aria-label="Choose a file">
-      </div>
-
-      <div class="quick-row">
-        <button type="button" class="btn-live btn-chunky" id="openLiveCameraBtn"><span aria-hidden="true">🎥</span><span>Live Camera</span></button>
-        <button type="button" class="btn-paste btn-chunky" id="openPasteBtn"><span aria-hidden="true">📋</span><span>Paste Photo</span></button>
-      </div>
-
-      <button type="button" class="status-banner btn-chunky" id="noKeyBanner" hidden style="cursor:pointer;font-family:inherit;width:100%">🔑 Grown-ups: add the free AI key to switch on photo identifying →</button>
-
     </div>
 
     <!-- Sample Pictures -->
@@ -918,7 +906,7 @@ $("testGeminiKeyBtn").addEventListener("click", function(){
   }
   tryTest(0);
 });
-$("noKeyBanner").addEventListener("click", function(){ openModal("parentModal"); });
+/* noKeyBanner removed from home card — key setup is via the 🔑 header button */
 
 function photoToDataURL(url){
   return new Promise(function(resolve){
@@ -1075,7 +1063,7 @@ function scanUserPhoto(url){
 function wireFileInput(id){
   $(id).addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value = ""; });
 }
-wireFileInput("cameraInput"); wireFileInput("uploadInput"); wireFileInput("fallbackFileInput");
+wireFileInput("cameraInput"); wireFileInput("uploadInput");
 
 /* Drag & drop onto the capture card */
 var dz = $("dropZoneCard");
@@ -1287,7 +1275,7 @@ function startLiveCamera(){
     .then(function(stream){ liveStream = stream; $("liveCameraVideo").srcObject = stream; })
     .catch(function(){ $("liveCameraFallbackMsg").hidden = false; });
 }
-$("openLiveCameraBtn").addEventListener("click", function(){ openModal("liveCameraModal"); startLiveCamera(); });
+var _liveBtn = $("openLiveCameraBtn"); if(_liveBtn) _liveBtn.addEventListener("click", function(){ openModal("liveCameraModal"); startLiveCamera(); });
 $("closeLiveCameraBtn").addEventListener("click", function(){ closeModal("liveCameraModal"); stopLiveCamera(); });
 $("flipLiveCameraBtn").addEventListener("click", function(){
   liveFacing = liveFacing === "environment" ? "user" : "environment";
@@ -1309,7 +1297,7 @@ $("captureLiveShutterBtn").addEventListener("click", function(){
 });
 
 /* ---------- Paste Photo ---------- */
-$("openPasteBtn").addEventListener("click", function(){ openModal("pasteModal"); setTimeout(function(){ $("pasteBox").focus(); }, 60); });
+var _pasteBtn = $("openPasteBtn"); if(_pasteBtn) _pasteBtn.addEventListener("click", function(){ openModal("pasteModal"); setTimeout(function(){ $("pasteBox").focus(); }, 60); });
 function handlePasteItems(items){
   if(!items) return false;
   for(var i = 0; i < items.length; i++){
