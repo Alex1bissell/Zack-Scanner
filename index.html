@@ -342,6 +342,38 @@ main{flex:1;width:100%;max-width:768px;margin:0 auto;padding:20px 16px 40px}
 .paste-box{min-height:140px;border-radius:16px;border:4px dashed var(--jungle);background:#fff;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;outline:none;cursor:text}
 .paste-box:focus{border-color:var(--gold);background:rgba(255,251,235,.5)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* WALKTHROUGH / FIRST-TIME TOUR */
+.btn-tour{margin:20px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--jungle-dark);font-family:"Fredoka";font-weight:600;padding:12px 20px;border-radius:999px;border:2px solid var(--jungle);border-bottom:4px solid var(--jungle);font-size:15px;box-shadow:var(--shadow-md)}
+.btn-tour:hover{background:var(--jungle-light)}
+@media(min-width:640px){.btn-tour{font-size:16px}}
+.wt-modal{z-index:70}
+.wt-box{max-width:480px;text-align:center}
+.wt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 0}
+.wt-count{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--jungle);background:var(--jungle-light);border:1px solid #5EEAD4;padding:4px 12px;border-radius:999px}
+.wt-skip{background:none;border:none;color:var(--slate);font-family:"Fredoka";font-weight:600;font-size:14px;padding:8px 10px;text-decoration:underline}
+.wt-stage{margin:14px 20px 0;border-radius:20px;min-height:150px;display:flex;align-items:center;justify-content:center;border:3px solid var(--sand);position:relative;overflow:hidden}
+.wt-emoji{font-size:76px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18));animation:bob 2.4s ease-in-out infinite}
+@media(min-width:640px){.wt-emoji{font-size:88px}}
+.wt-minirow{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px}
+.wt-chip{background:rgba(255,255,255,.92);border:2px solid var(--sand);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;color:var(--ink);box-shadow:var(--shadow-md)}
+.wt-body{padding:16px 22px 6px}
+.wt-body h2{font-size:26px;font-weight:600;line-height:1.15;margin:0;color:var(--ink)}
+@media(min-width:640px){.wt-body h2{font-size:30px}}
+.wt-body p{font-size:16px;font-weight:700;color:var(--slate);line-height:1.55;margin:10px 0 0}
+@media(min-width:640px){.wt-body p{font-size:17px}}
+.wt-tip{margin:14px 20px 0;background:var(--gold-light);border:2px solid #FCD34D;border-radius:16px;padding:10px 14px;font-size:14px;font-weight:800;color:#78350F;line-height:1.45}
+.wt-dots{display:flex;justify-content:center;gap:8px;padding:16px 12px 4px}
+.wt-dot{width:12px;height:12px;border-radius:999px;border:2px solid var(--jungle);background:#fff;padding:0;transition:all .2s ease}
+.wt-dot.on{background:var(--jungle);width:28px}
+.wt-nav{display:flex;gap:10px;padding:14px 20px 20px}
+.wt-back{flex:0 0 110px;background:#fff;color:var(--ink);font-family:"Fredoka";font-weight:600;padding:13px 10px;border-radius:16px;border:2px solid var(--sand);border-bottom:4px solid var(--sand);font-size:15px}
+.wt-back:disabled{opacity:.45;cursor:default}
+.wt-next{flex:1;background:var(--jungle);color:#fff;font-family:"Fredoka";font-weight:600;padding:13px 16px;border:none;border-bottom:4px solid var(--jungle-dark);border-radius:16px;font-size:17px;box-shadow:var(--shadow-md)}
+.wt-next:hover{background:#0D9488}
+.wt-next.finish{background:var(--gold);color:var(--ink);border-bottom-color:var(--gold-dark)}
+.wt-next.finish:hover{background:#FBBF24}
+@media(prefers-reduced-motion:reduce){.wt-emoji{animation:none!important}}
 </style>
 </head>
 <body>
@@ -408,6 +440,8 @@ main{flex:1;width:100%;max-width:768px;margin:0 auto;padding:20px 16px 40px}
           <input id="uploadInput" type="file" accept="image/*" aria-label="Upload a Picture">
         </div>
       </div>
+
+      <button type="button" class="btn-tour btn-chunky" id="openWalkthroughBtn"><span aria-hidden="true">✨</span> New Here? Take the Quick Tour!</button>
 
     </div>
 
@@ -640,6 +674,30 @@ main{flex:1;width:100%;max-width:768px;margin:0 auto;padding:20px 16px 40px}
         <p>The Read Out Loud button uses the device's built-in voice. If it sounds quiet, check the volume and that the device isn't on silent.</p>
       </div>
       <button type="button" class="btn-modal-jungle btn-chunky" data-close="parentModal">Got It! 👍</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KID-FRIENDLY WALKTHROUGH (first open + replay) -->
+<div class="modal wt-modal" id="walkthroughModal" hidden role="dialog" aria-modal="true" aria-labelledby="wtTitle">
+  <div class="modal-box wt-box animate-slide-pop">
+    <div class="wt-top">
+      <span class="wt-count" id="wtCount">Step 1 of 5</span>
+      <button type="button" class="wt-skip" id="wtSkipBtn">Skip Tour</button>
+    </div>
+    <div class="wt-stage" id="wtStage">
+      <span class="wt-emoji" id="wtEmoji" aria-hidden="true">👋</span>
+      <div class="wt-minirow" id="wtChips"></div>
+    </div>
+    <div class="wt-body">
+      <h2 id="wtTitle">Welcome, Explorer!</h2>
+      <p id="wtText"></p>
+    </div>
+    <div class="wt-tip" id="wtTip"></div>
+    <div class="wt-dots" id="wtDots" role="group" aria-label="Tour steps"></div>
+    <div class="wt-nav">
+      <button type="button" class="wt-back btn-chunky" id="wtBackBtn">⬅️ Back</button>
+      <button type="button" class="wt-next btn-chunky" id="wtNextBtn">Next ➡️</button>
     </div>
   </div>
 </div>
@@ -1348,6 +1406,106 @@ function renderQuiz(){
   });
 }
 $("quizNext").addEventListener("click", function(){ state.quizIdx++; renderQuiz(); });
+
+/* ---------- Kid-Friendly Walkthrough (first open) ---------- */
+var WT_KEY = "wondersnap_tour_seen_v1";
+var WT_STEPS = [
+  {emoji:"👋", bg:"#FEF3C7", chips:["🦕 Dinosaurs","🦋 Bugs & Animals","🌿 Plants","💎 Rocks"],
+   title:"Welcome, Explorer!",
+   text:"Hi! I'm WonderSnap — your discovery buddy. Find something cool outside or at the museum, and I'll help you learn what it is!",
+   tip:"💡 You don't have to read it all — tap Read Out Loud on a discovery and I'll read it to you!"},
+  {emoji:"📸", bg:"#CCFBF1", chips:["📸 Take a Photo","🖼️ Upload a Picture"],
+   title:"Snap a Photo!",
+   text:"Tap the big green Take a Photo button and snap a dinosaur, a bug, a leaf — anything! Or tap the blue button to pick a picture you already took.",
+   tip:"🦺 Explorer rule: explore with a grown-up nearby. Look and snap — and leave nature right where it is."},
+  {emoji:"🧪", bg:"#FEF3C7", chips:["🦖 T. Rex","🦋 Butterfly","🪰 Flytrap","💎 Geode"],
+   title:"Try a Sample First!",
+   text:"Want to practice? Tap a Sample Picture on the home screen. They work right away — no camera needed!",
+   tip:"🔍 After you snap, watch the magic scanner look for clues and paint your storybook picture."},
+  {emoji:"⭐", bg:"#E0F2FE", chips:["💡 What Is It?","⭐ 3 Fun Facts","🔊 Read Out Loud"],
+   title:"Discover Cool Facts!",
+   text:"Ta-da! You'll get a picture, a short story about your find, and 3 Awesome Fun Facts. Tap Read Out Loud to hear them out loud.",
+   tip:"🤔 Got a Mystery Find? Try a closer, brighter photo — one good clue can solve it!"},
+  {emoji:"📘", bg:"#DCFCE7", chips:["📘 My Album","⭐ Explorer Levels","🧠 Explorer Quiz"],
+   title:"Collect Them All!",
+   text:"Every discovery you open is saved in My Album at the top. Collect more to level up — and try the Explorer Quiz on the home screen!",
+   tip:"🔑 Grown-ups: tap the key at the top to turn on photo identifying for real camera pictures. Ready? Let's go!"}
+];
+var wtIdx = 0;
+function wtHasSeen(){
+  try{ return !!window.localStorage.getItem(WT_KEY); }catch(e){ return false; }
+}
+function wtMarkSeen(){
+  try{ window.localStorage.setItem(WT_KEY, "1"); }catch(e){ /* storage blocked — tour will simply show again next visit */ }
+}
+function renderWalkthrough(){
+  var step = WT_STEPS[wtIdx];
+  if(!step) return;
+  $("wtCount").textContent = "Step " + (wtIdx + 1) + " of " + WT_STEPS.length;
+  $("wtStage").style.background = "linear-gradient(160deg," + step.bg + ",#FFFFFF)";
+  $("wtEmoji").textContent = step.emoji;
+  $("wtTitle").textContent = step.title;
+  $("wtText").textContent = step.text;
+  $("wtTip").textContent = step.tip;
+  var chips = $("wtChips"); chips.innerHTML = "";
+  (step.chips || []).forEach(function(c){
+    var s = document.createElement("span"); s.className = "wt-chip"; s.textContent = c; chips.appendChild(s);
+  });
+  var dots = $("wtDots"); dots.innerHTML = "";
+  WT_STEPS.forEach(function(_, i){
+    var d = document.createElement("button");
+    d.type = "button"; d.className = "wt-dot" + (i === wtIdx ? " on" : "");
+    d.setAttribute("aria-label", "Go to step " + (i + 1));
+    d.addEventListener("click", function(){ wtIdx = i; renderWalkthrough(); });
+    dots.appendChild(d);
+  });
+  $("wtBackBtn").disabled = (wtIdx === 0);
+  var next = $("wtNextBtn");
+  var isLast = (wtIdx === WT_STEPS.length - 1);
+  next.textContent = isLast ? "Let's Explore! 🚀" : "Next ➡️";
+  next.classList.toggle("finish", isLast);
+  $("wtSkipBtn").textContent = isLast ? "Close" : "Skip Tour";
+  /* restart the pop-in so each step feels new */
+  var box = $("walkthroughModal").querySelector(".wt-box");
+  if(box){ box.classList.remove("animate-slide-pop"); void box.offsetWidth; box.classList.add("animate-slide-pop"); }
+}
+function openWalkthrough(){
+  wtIdx = 0;
+  renderWalkthrough();
+  $("walkthroughModal").hidden = false;
+  var next = $("wtNextBtn"); if(next) next.focus();
+}
+function closeWalkthrough(markSeen){
+  $("walkthroughModal").hidden = true;
+  if(markSeen) wtMarkSeen();
+}
+$("openWalkthroughBtn").addEventListener("click", openWalkthrough);
+$("wtSkipBtn").addEventListener("click", function(){ closeWalkthrough(true); });
+$("wtBackBtn").addEventListener("click", function(){ if(wtIdx > 0){ wtIdx--; renderWalkthrough(); } });
+$("wtNextBtn").addEventListener("click", function(){
+  if(wtIdx >= WT_STEPS.length - 1){
+    closeWalkthrough(true);
+    showView("homeView");
+    toast("Welcome to WonderSnap, Explorer! 📸 Try a Sample Picture to start!");
+  } else { wtIdx++; renderWalkthrough(); }
+});
+$("walkthroughModal").addEventListener("click", function(e){
+  if(e.target === $("walkthroughModal")) closeWalkthrough(true);
+});
+document.addEventListener("keydown", function(e){
+  if($("walkthroughModal").hidden) return;
+  if(e.key === "Escape"){ closeWalkthrough(true); }
+  else if(e.key === "ArrowRight"){ $("wtNextBtn").click(); }
+  else if(e.key === "ArrowLeft"){ if(wtIdx > 0){ wtIdx--; renderWalkthrough(); } }
+});
+/* Show the tour automatically the very first time the app is opened on this device */
+if(!wtHasSeen()){
+  setTimeout(function(){
+    /* Don't interrupt a scan or another open window */
+    if(!$("parentModal").hidden || !$("saveModal").hidden) return;
+    openWalkthrough();
+  }, 650);
+}
 
 renderAlbum(); renderQuiz(); refreshKeyUI();
 </script>
