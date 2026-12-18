@@ -1155,13 +1155,47 @@ function setSpeaking(on){
   $("readEqBars").classList.toggle("on", on);
   $("readOutLoudText").textContent = on ? "Tap to Stop" : "Read Out Loud";
 }
+/* Pick the most natural, sweet female-sounding English voice the device
+   offers (iOS Samantha / Ava, Chrome's Google US English, Microsoft's
+   natural Aria/Jenny, etc.) instead of the often robotic default. */
+function pickSweetVoice(){
+  try{
+    var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    if(!voices || !voices.length) return null;
+    var english = [];
+    for(var i=0;i<voices.length;i++){ if(/^en([-_]|$)/i.test(voices[i].lang || "")) english.push(voices[i]); }
+    var pool = english.length ? english : voices;
+    var maleNames = ["alex","daniel","david","fred","tom","aaron","arthur","albert","bruce","charles","george","henry","james","john","junior","lee","oliver","ralph","reed","rishi","samuel","thomas","william","microsoft guy","microsoft ryan","microsoft christopher","microsoft eric","microsoft roger","microsoft steffan","google uk english male"];
+    function isMale(v){ var n=(v.name||"").toLowerCase(); for(var m=0;m<maleNames.length;m++){ if(n.indexOf(maleNames[m]) !== -1) return true; } return false; }
+    var preferred = ["samantha","google us english","microsoft aria","microsoft jenny","microsoft zira","ava","allison","serena","nicky","kimberly","salli","joanna","karen","moira","tessa","fiona","susan","catherine","veena","female"];
+    var female = [];
+    for(var j=0;j<pool.length;j++){ if(!isMale(pool[j])) female.push(pool[j]); }
+    var searchIn = female.length ? female : pool;
+    /* Prefer a preferred name, favouring Natural/Premium/Enhanced variants. */
+    var tiers = ["natural","premium","enhanced","neural",""];
+    for(var t=0;t<tiers.length;t++){
+      for(var k=0;k<preferred.length;k++){
+        for(var v=0;v<searchIn.length;v++){
+          var nm = (searchIn[v].name || "").toLowerCase();
+          if(nm.indexOf(preferred[k]) !== -1 && (!tiers[t] || nm.indexOf(tiers[t]) !== -1)) return searchIn[v];
+        }
+      }
+    }
+    return female.length ? female[0] : null;
+  }catch(e){ return null; }
+}
+if("speechSynthesis" in window){
+  try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ pickSweetVoice(); }; }catch(e){}
+}
 function speakCurrent(){
   if(!currentItem) return;
   if(!("speechSynthesis" in window)){ toast("Sorry — this device has no voice to read aloud."); return; }
   if(speechSynthesis.speaking){ speechSynthesis.cancel(); setSpeaking(false); return; }
   var item = currentItem;
   var u = new SpeechSynthesisUtterance(item.name + ". " + item.desc + " Three awesome fun facts. " + item.facts.join(" "));
-  u.rate = 0.98; u.pitch = 1.05;
+  var sweetVoice = pickSweetVoice();
+  if(sweetVoice){ u.voice = sweetVoice; u.lang = sweetVoice.lang || "en-US"; }
+  u.rate = 0.95; u.pitch = 1.12;
   u.onend = function(){ setSpeaking(false); };
   u.onerror = function(){ setSpeaking(false); };
   setSpeaking(true);
