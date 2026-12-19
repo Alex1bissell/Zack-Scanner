@@ -1189,7 +1189,9 @@ if("speechSynthesis" in window){
   try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ pickSweetVoice(); }; }catch(e){}
 }
 var narrationAudio = null;
+var narrationSession = 0;
 function stopNarration(){
+  narrationSession++;
   if(narrationAudio){ try{ narrationAudio.pause(); }catch(e){} narrationAudio = null; }
   if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
   setSpeaking(false);
@@ -1203,6 +1205,18 @@ function speakWithDevice(text){
   u.onend = function(){ setSpeaking(false); };
   u.onerror = function(){ setSpeaking(false); };
   speechSynthesis.speak(u);
+}
+function speakSegmentWithDevice(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)){ resolve(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    var v = pickSweetVoice();
+    if(v){ u.voice = v; u.lang = v.lang || "en-US"; }
+    u.rate = 0.95; u.pitch = 1.12;
+    u.onend = function(){ resolve(); };
+    u.onerror = function(){ resolve(); };
+    speechSynthesis.speak(u);
+  });
 }
 /* Wrap raw PCM (L16) audio from Gemini TTS in a WAV container so the
    browser can play it. */
@@ -1222,17 +1236,17 @@ function pcmToWavBlob(base64, sampleRate){
   new Uint8Array(buffer, 44).set(pcm);
   return new Blob([buffer], {type:"audio/wav"});
 }
-/* Real human-sounding narration: ask Gemini's text-to-speech (using the
-   parent's own key, already on this device) for a warm female voice.
-   Returns a Promise that resolves true if audio started playing. */
+/* Ask Gemini's text-to-speech (parent's own key, already on this device)
+   for ONE short segment of narration in a warm female voice (Aoede).
+   Resolves to a playable WAV Blob, or null after every attempt fails. */
 var lastTTSError = "";
 var GEMINI_TTS_ATTEMPTS = [
   {model: "gemini-2.5-flash-preview-tts", queryKey: false},
   {model: "gemini-2.5-pro-preview-tts", queryKey: false},
   {model: "gemini-2.5-flash-preview-tts", queryKey: true}
 ];
-function speakWithGeminiTTS(text, key, idx){
-  if(idx >= GEMINI_TTS_ATTEMPTS.length) return Promise.resolve(false);
+function fetchTTSAudio(text, key, idx){
+  if(idx >= GEMINI_TTS_ATTEMPTS.length) return Promise.resolve(null);
   var attempt = GEMINI_TTS_ATTEMPTS[idx];
   var url = "https://generativelanguage.googleapis.com/v1beta/models/" + attempt.model + ":generateContent" + (attempt.queryKey ? "?key=" + encodeURIComponent(key) : "");
   var headers = {"Content-Type":"application/json"};
@@ -1252,7 +1266,7 @@ function speakWithGeminiTTS(text, key, idx){
     if(!r.ok){
       var msg = r.t; try{ var ej = JSON.parse(r.t); if(ej.error && ej.error.message) msg = ej.error.message; }catch(e){}
       if(!lastTTSError) lastTTSError = "Gemini error " + r.status + " (" + attempt.model + "): " + String(msg).slice(0, 300);
-      return speakWithGeminiTTS(text, key, idx + 1);
+      return fetchTTSAudio(text, key, idx + 1);
     }
     var data = null, mime = "";
     try{
@@ -1260,29 +1274,50 @@ function speakWithGeminiTTS(text, key, idx){
       var parts = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
       if(parts){ for(var q=0;q<parts.length;q++){ if(parts[q].inlineData && parts[q].inlineData.data){ data = parts[q].inlineData.data; mime = parts[q].inlineData.mimeType || ""; break; } } }
     }catch(e){}
-    if(!data){ if(!lastTTSError) lastTTSError = attempt.model + " answered, but with no audio in the reply."; return speakWithGeminiTTS(text, key, idx + 1); }
+    if(!data){ if(!lastTTSError) lastTTSError = attempt.model + " answered, but with no audio in the reply."; return fetchTTSAudio(text, key, idx + 1); }
     var rate = 24000; var m = /rate=(\d+)/.exec(mime); if(m) rate = parseInt(m[1], 10) || 24000;
-    var blob = pcmToWavBlob(data, rate);
-    var url2 = URL.createObjectURL(blob);
-    if(!narrationAudio) narrationAudio = new Audio();
-    narrationAudio.src = url2;
-    narrationAudio.onended = function(){ setSpeaking(false); try{ URL.revokeObjectURL(url2); }catch(e){} };
-    narrationAudio.onerror = function(){ setSpeaking(false); };
-    var playPromise = narrationAudio.play();
-    if(playPromise && playPromise.catch) playPromise.catch(function(){ setSpeaking(false); });
-    var ts = $("ttsStatus"); if(ts) ts.textContent = "\uD83C\uDFA4 Read Out Loud is using the AI voice (Aoede, via " + attempt.model + ").";
-    return true;
+    var ts = $("ttsStatus"); if(ts && !fetchTTSAudio._announced){ fetchTTSAudio._announced = true; ts.textContent = "\uD83C\uDFA4 Read Out Loud is using the AI voice (Aoede, via " + attempt.model + ")."; }
+    return pcmToWavBlob(data, rate);
   }).catch(function(err){
     if(!lastTTSError) lastTTSError = attempt.model + " could not be reached: " + String(err && err.message ? err.message : err).slice(0, 200);
-    return speakWithGeminiTTS(text, key, idx + 1);
+    return fetchTTSAudio(text, key, idx + 1);
   });
+}
+function playBlob(blob, session){
+  return new Promise(function(resolve){
+    if(session !== narrationSession){ resolve(); return; }
+    var url = URL.createObjectURL(blob);
+    if(!narrationAudio) narrationAudio = new Audio();
+    narrationAudio.src = url;
+    narrationAudio.onended = function(){ try{ URL.revokeObjectURL(url); }catch(e){} resolve(); };
+    narrationAudio.onerror = function(){ resolve(); };
+    var pp = narrationAudio.play();
+    if(pp && pp.catch) pp.catch(function(){ resolve(); });
+  });
+}
+/* Split the reading into short segments and start speaking as soon as the
+   FIRST one is ready, generating the next while the current one plays —
+   so she starts fast instead of waiting for the whole reading to render. */
+function buildNarrationSegments(item){
+  var segs = [];
+  var desc = String(item.desc || "");
+  var sentences = desc.match(/[^.!?]+[.!?]+["']?\s*/g) || [desc];
+  var first = item.name + ". " + (sentences[0] || "").trim();
+  segs.push(first);
+  var rest = sentences.slice(1).join(" ").trim();
+  if(rest) segs.push(rest);
+  if(item.facts && item.facts.length){
+    segs.push("Three awesome fun facts. " + item.facts[0]);
+    for(var f=1; f<item.facts.length; f++) segs.push(item.facts[f]);
+  }
+  return segs.filter(function(x){ return x && x.trim().length > 1; });
 }
 function speakCurrent(){
   if(!currentItem) return;
   var alreadySpeaking = (narrationAudio && !narrationAudio.paused) || ("speechSynthesis" in window && speechSynthesis.speaking);
   if(alreadySpeaking){ stopNarration(); return; }
   var item = currentItem;
-  var text = item.name + ". " + item.desc + " Three awesome fun facts. " + item.facts.join(" ");
+  var fullText = item.name + ". " + item.desc + " Three awesome fun facts. " + item.facts.join(" ");
   setSpeaking(true);
   /* Unlock audio playback inside the tap itself (mobile browsers block
      sound that starts after a network wait unless the element was
@@ -1295,18 +1330,31 @@ function speakCurrent(){
   }catch(e){}
   var key = "";
   try{ key = getGeminiKey(); }catch(e){}
-  if(key){
-    lastTTSError = "";
-    speakWithGeminiTTS(text, key, 0).then(function(started){
-      if(!started){
-        var ts2 = $("ttsStatus"); if(ts2) ts2.textContent = "\uD83C\uDFA4 Read Out Loud: the AI voice could not start, so the phone's own voice was used instead. Google said: " + (lastTTSError || "no answer.");
-        toast("AI voice couldn't start \u2014 using the phone voice. Details in Parent Setup.");
-        speakWithDevice(text);
+  if(!key){ speakWithDevice(fullText); return; }
+  var session = ++narrationSession;
+  var segs = buildNarrationSegments(item);
+  lastTTSError = "";
+  fetchTTSAudio._announced = false;
+  (function playNext(i, nextPromise){
+    if(session !== narrationSession) return;
+    if(i >= segs.length){ setSpeaking(false); return; }
+    var currentPromise = nextPromise || fetchTTSAudio(segs[i], key, 0);
+    currentPromise.then(function(blob){
+      if(session !== narrationSession) return;
+      var following = (i + 1 < segs.length) ? fetchTTSAudio(segs[i + 1], key, 0) : null;
+      if(!blob){
+        if(i === 0){
+          var ts2 = $("ttsStatus"); if(ts2) ts2.textContent = "\uD83C\uDFA4 Read Out Loud: the AI voice could not start, so the phone's own voice was used instead. Google said: " + (lastTTSError || "no answer.");
+          toast("AI voice couldn't start \u2014 using the phone voice. Details in Parent Setup.");
+          speakWithDevice(fullText);
+          return;
+        }
+        speakSegmentWithDevice(segs[i]).then(function(){ playNext(i + 1, following); });
+        return;
       }
-    }).catch(function(){ speakWithDevice(text); });
-  } else {
-    speakWithDevice(text);
-  }
+      playBlob(blob, session).then(function(){ playNext(i + 1, following); });
+    });
+  })(0, null);
 }
 $("readOutLoudBtn").addEventListener("click", speakCurrent);
 
