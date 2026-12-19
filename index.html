@@ -1187,19 +1187,104 @@ function pickSweetVoice(){
 if("speechSynthesis" in window){
   try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ pickSweetVoice(); }; }catch(e){}
 }
-function speakCurrent(){
-  if(!currentItem) return;
-  if(!("speechSynthesis" in window)){ toast("Sorry — this device has no voice to read aloud."); return; }
-  if(speechSynthesis.speaking){ speechSynthesis.cancel(); setSpeaking(false); return; }
-  var item = currentItem;
-  var u = new SpeechSynthesisUtterance(item.name + ". " + item.desc + " Three awesome fun facts. " + item.facts.join(" "));
+var narrationAudio = null;
+function stopNarration(){
+  if(narrationAudio){ try{ narrationAudio.pause(); }catch(e){} narrationAudio = null; }
+  if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  setSpeaking(false);
+}
+function speakWithDevice(text){
+  if(!("speechSynthesis" in window)){ toast("Sorry \u2014 this device has no voice to read aloud."); setSpeaking(false); return; }
+  var u = new SpeechSynthesisUtterance(text);
   var sweetVoice = pickSweetVoice();
   if(sweetVoice){ u.voice = sweetVoice; u.lang = sweetVoice.lang || "en-US"; }
   u.rate = 0.95; u.pitch = 1.12;
   u.onend = function(){ setSpeaking(false); };
   u.onerror = function(){ setSpeaking(false); };
-  setSpeaking(true);
   speechSynthesis.speak(u);
+}
+/* Wrap raw PCM (L16) audio from Gemini TTS in a WAV container so the
+   browser can play it. */
+function pcmToWavBlob(base64, sampleRate){
+  var bin = atob(base64);
+  var len = bin.length;
+  var pcm = new Uint8Array(len);
+  for(var i=0;i<len;i++) pcm[i] = bin.charCodeAt(i);
+  var buffer = new ArrayBuffer(44 + len);
+  var view = new DataView(buffer);
+  function writeStr(off, str){ for(var j=0;j<str.length;j++) view.setUint8(off+j, str.charCodeAt(j)); }
+  writeStr(0, "RIFF"); view.setUint32(4, 36 + len, true); writeStr(8, "WAVE");
+  writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeStr(36, "data"); view.setUint32(40, len, true);
+  new Uint8Array(buffer, 44).set(pcm);
+  return new Blob([buffer], {type:"audio/wav"});
+}
+/* Real human-sounding narration: ask Gemini's text-to-speech (using the
+   parent's own key, already on this device) for a warm female voice.
+   Returns a Promise that resolves true if audio started playing. */
+var GEMINI_TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+function speakWithGeminiTTS(text, key, idx){
+  if(idx >= GEMINI_TTS_MODELS.length) return Promise.resolve(false);
+  var model = GEMINI_TTS_MODELS[idx];
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "x-goog-api-key": key},
+    body: JSON.stringify({
+      contents: [{parts: [{text: text}]}],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
+      }
+    })
+  }).then(function(res){ return res.text().then(function(t){ return {ok: res.ok, t: t}; }); })
+  .then(function(r){
+    if(!r.ok) return speakWithGeminiTTS(text, key, idx + 1);
+    var data = null, mime = "";
+    try{
+      var j = JSON.parse(r.t);
+      var parts = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+      if(parts){ for(var q=0;q<parts.length;q++){ if(parts[q].inlineData && parts[q].inlineData.data){ data = parts[q].inlineData.data; mime = parts[q].inlineData.mimeType || ""; break; } } }
+    }catch(e){}
+    if(!data) return speakWithGeminiTTS(text, key, idx + 1);
+    var rate = 24000; var m = /rate=(\d+)/.exec(mime); if(m) rate = parseInt(m[1], 10) || 24000;
+    var blob = pcmToWavBlob(data, rate);
+    var url = URL.createObjectURL(blob);
+    if(!narrationAudio) narrationAudio = new Audio();
+    narrationAudio.src = url;
+    narrationAudio.onended = function(){ setSpeaking(false); try{ URL.revokeObjectURL(url); }catch(e){} };
+    narrationAudio.onerror = function(){ setSpeaking(false); };
+    var playPromise = narrationAudio.play();
+    if(playPromise && playPromise.catch) playPromise.catch(function(){ setSpeaking(false); });
+    return true;
+  }).catch(function(){ return speakWithGeminiTTS(text, key, idx + 1); });
+}
+function speakCurrent(){
+  if(!currentItem) return;
+  var alreadySpeaking = (narrationAudio && !narrationAudio.paused) || ("speechSynthesis" in window && speechSynthesis.speaking);
+  if(alreadySpeaking){ stopNarration(); return; }
+  var item = currentItem;
+  var text = item.name + ". " + item.desc + " Three awesome fun facts. " + item.facts.join(" ");
+  setSpeaking(true);
+  /* Unlock audio playback inside the tap itself (mobile browsers block
+     sound that starts after a network wait unless the element was
+     blessed by the tap). */
+  if(!narrationAudio) narrationAudio = new Audio();
+  try{
+    narrationAudio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+    var unlock = narrationAudio.play();
+    if(unlock && unlock.catch) unlock.catch(function(){});
+  }catch(e){}
+  var key = "";
+  try{ key = getGeminiKey(); }catch(e){}
+  if(key){
+    speakWithGeminiTTS(text, key, 0).then(function(started){
+      if(!started){ speakWithDevice(text); }
+    }).catch(function(){ speakWithDevice(text); });
+  } else {
+    speakWithDevice(text);
+  }
 }
 $("readOutLoudBtn").addEventListener("click", speakCurrent);
 
