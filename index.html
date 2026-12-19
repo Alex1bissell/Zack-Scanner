@@ -653,6 +653,7 @@ main{flex:1;width:100%;max-width:768px;margin:0 auto;padding:20px 16px 40px}
         <button type="button" class="btn-modal-jungle btn-chunky" id="saveGeminiKeyBtn">Save Key on This Device</button>
         <button type="button" class="btn-white btn-chunky" id="testGeminiKeyBtn" style="align-self:flex-start">🧪 Test My Key</button>
         <p id="aiTestResult" style="font-weight:800;margin:0" role="status"></p>
+        <p id="ttsStatus" style="font-weight:800;margin:0" role="status"></p>
         <p id="aiLastError" hidden style="font-weight:800;margin:0;color:#B91C1C"></p>
         <button type="button" class="btn-white btn-chunky" id="removeGeminiKeyBtn" hidden style="align-self:flex-start">Remove Saved Key</button>
         <p>The key is stored only in this browser, on this device. It is never part of the app and never shared — it is only sent to Google, together with a photo, when your explorer scans one.</p>
@@ -1224,13 +1225,21 @@ function pcmToWavBlob(base64, sampleRate){
 /* Real human-sounding narration: ask Gemini's text-to-speech (using the
    parent's own key, already on this device) for a warm female voice.
    Returns a Promise that resolves true if audio started playing. */
-var GEMINI_TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+var lastTTSError = "";
+var GEMINI_TTS_ATTEMPTS = [
+  {model: "gemini-2.5-flash-preview-tts", queryKey: false},
+  {model: "gemini-2.5-pro-preview-tts", queryKey: false},
+  {model: "gemini-2.5-flash-preview-tts", queryKey: true}
+];
 function speakWithGeminiTTS(text, key, idx){
-  if(idx >= GEMINI_TTS_MODELS.length) return Promise.resolve(false);
-  var model = GEMINI_TTS_MODELS[idx];
-  return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+  if(idx >= GEMINI_TTS_ATTEMPTS.length) return Promise.resolve(false);
+  var attempt = GEMINI_TTS_ATTEMPTS[idx];
+  var url = "https://generativelanguage.googleapis.com/v1beta/models/" + attempt.model + ":generateContent" + (attempt.queryKey ? "?key=" + encodeURIComponent(key) : "");
+  var headers = {"Content-Type":"application/json"};
+  if(!attempt.queryKey) headers["x-goog-api-key"] = key;
+  return fetch(url, {
     method: "POST",
-    headers: {"Content-Type":"application/json", "x-goog-api-key": key},
+    headers: headers,
     body: JSON.stringify({
       contents: [{parts: [{text: text}]}],
       generationConfig: {
@@ -1238,27 +1247,35 @@ function speakWithGeminiTTS(text, key, idx){
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
       }
     })
-  }).then(function(res){ return res.text().then(function(t){ return {ok: res.ok, t: t}; }); })
+  }).then(function(res){ return res.text().then(function(t){ return {ok: res.ok, status: res.status, t: t}; }); })
   .then(function(r){
-    if(!r.ok) return speakWithGeminiTTS(text, key, idx + 1);
+    if(!r.ok){
+      var msg = r.t; try{ var ej = JSON.parse(r.t); if(ej.error && ej.error.message) msg = ej.error.message; }catch(e){}
+      if(!lastTTSError) lastTTSError = "Gemini error " + r.status + " (" + attempt.model + "): " + String(msg).slice(0, 300);
+      return speakWithGeminiTTS(text, key, idx + 1);
+    }
     var data = null, mime = "";
     try{
       var j = JSON.parse(r.t);
       var parts = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
       if(parts){ for(var q=0;q<parts.length;q++){ if(parts[q].inlineData && parts[q].inlineData.data){ data = parts[q].inlineData.data; mime = parts[q].inlineData.mimeType || ""; break; } } }
     }catch(e){}
-    if(!data) return speakWithGeminiTTS(text, key, idx + 1);
+    if(!data){ if(!lastTTSError) lastTTSError = attempt.model + " answered, but with no audio in the reply."; return speakWithGeminiTTS(text, key, idx + 1); }
     var rate = 24000; var m = /rate=(\d+)/.exec(mime); if(m) rate = parseInt(m[1], 10) || 24000;
     var blob = pcmToWavBlob(data, rate);
-    var url = URL.createObjectURL(blob);
+    var url2 = URL.createObjectURL(blob);
     if(!narrationAudio) narrationAudio = new Audio();
-    narrationAudio.src = url;
-    narrationAudio.onended = function(){ setSpeaking(false); try{ URL.revokeObjectURL(url); }catch(e){} };
+    narrationAudio.src = url2;
+    narrationAudio.onended = function(){ setSpeaking(false); try{ URL.revokeObjectURL(url2); }catch(e){} };
     narrationAudio.onerror = function(){ setSpeaking(false); };
     var playPromise = narrationAudio.play();
     if(playPromise && playPromise.catch) playPromise.catch(function(){ setSpeaking(false); });
+    var ts = $("ttsStatus"); if(ts) ts.textContent = "\uD83C\uDFA4 Read Out Loud is using the AI voice (Aoede, via " + attempt.model + ").";
     return true;
-  }).catch(function(){ return speakWithGeminiTTS(text, key, idx + 1); });
+  }).catch(function(err){
+    if(!lastTTSError) lastTTSError = attempt.model + " could not be reached: " + String(err && err.message ? err.message : err).slice(0, 200);
+    return speakWithGeminiTTS(text, key, idx + 1);
+  });
 }
 function speakCurrent(){
   if(!currentItem) return;
@@ -1279,8 +1296,13 @@ function speakCurrent(){
   var key = "";
   try{ key = getGeminiKey(); }catch(e){}
   if(key){
+    lastTTSError = "";
     speakWithGeminiTTS(text, key, 0).then(function(started){
-      if(!started){ speakWithDevice(text); }
+      if(!started){
+        var ts2 = $("ttsStatus"); if(ts2) ts2.textContent = "\uD83C\uDFA4 Read Out Loud: the AI voice could not start, so the phone's own voice was used instead. Google said: " + (lastTTSError || "no answer.");
+        toast("AI voice couldn't start \u2014 using the phone voice. Details in Parent Setup.");
+        speakWithDevice(text);
+      }
     }).catch(function(){ speakWithDevice(text); });
   } else {
     speakWithDevice(text);
